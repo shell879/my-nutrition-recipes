@@ -30,7 +30,6 @@ li button { margin-left: .5rem; background: #922f2f; }
 @media (prefers-reduced-motion: reduce) { .visibility-toggle input::before { transition: none; } }
 #status { white-space: pre-wrap; overflow-wrap: anywhere; }
 #status.error { color: #a32121; }
-#drink-upload-status.error { color: #a32121; }
 #stores-status.error { color: #a32121; }
 #products-status.error { color: #a32121; }
 .category-management, .product-group { margin: 1rem 0; padding: .8rem 1rem; border: 1px solid #dce3eb; border-radius: 12px; background: #f8fafc; }
@@ -45,3 +44,16 @@ li button { margin-left: .5rem; background: #922f2f; }
 .product-row label:first-child { margin-top: 0; }
 .product-row input { width: 100%; }
 .product-row button { background: #922f2f; }
+.store-card { padding: 1rem 1.25rem; border: 1px solid #dce3eb; border-radius: 12px; background: #fff; }
+.store-card h3 { margin: 0 0 .25rem; overflow-wrap: anywhere; }
+.store-card-section { margin: .75rem 0; }
+.store-card-section h4 { margin: 0 0 .25rem; color: #536174; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+.store-card-section h5 { margin: .5rem 0 .1rem; color: #536174; font-size: .9rem; }
+.member-list { margin: 0; padding: 0; list-style: none; }
+.member-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: .25rem 0; }
+.member-list li button { margin-left: 0; }
+.store-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; padding-top: .5rem; border-top: 1px solid #dce3eb; }
+.store-card-actions button { margin-left: 0; }
+.store-card-danger { display: flex; justify-content: flex-end; margin-top: .75rem; }
+.store-card-danger button { margin-left: 0; background: #922f2f; }
+.store-card .visibility-toggle { margin: 0; }

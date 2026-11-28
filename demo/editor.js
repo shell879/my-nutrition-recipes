@@ -157,6 +157,7 @@ function render() {
   const stores = state.data.stores;
   const store = stores.find((item) => item.id === state.storeId);
   $('#storeInfo [data-field="name"]').value = store?.name || '';
+  $('#storeInfo [data-field="name"]').disabled = true;
   const storeName = store?.name || 'Store';
   $('#albumSummary').textContent = storeName;
   document.title = `${storeName} | MyNutrition Admin`;

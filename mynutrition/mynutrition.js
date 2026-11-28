@@ -10,7 +10,6 @@ const API_BASE =
     ? 'http://127.0.0.1:8787'
     : '';
 const storeApi = `${API_BASE}/api/mynutrition/inquiry`;
-const apiEndpoint = `${storeApi}/recipes`;
 
 const defaultFlavorProfiles = [
   'Apple',
@@ -112,9 +111,21 @@ function getCategoryName(categoryId) {
   return match ? match.name : String(categoryId);
 }
 
+async function fetchActiveStoreId() {
+  const response = await fetch(`${storeApi}/my-stores`, { cache: 'no-store' });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || `Store list request failed (HTTP ${response.status}).`);
+  }
+  const active = Array.isArray(data.stores) ? data.stores.find((store) => store.active) : null;
+  if (!active) throw new Error('You do not have a store yet. Use Join store to request access.');
+  return active.storeId;
+}
+
 async function loadData() {
   setStatus('Loading recipes…');
-  const response = await fetch(apiEndpoint, { cache: 'no-store' });
+  const storeId = await fetchActiveStoreId();
+  const response = await fetch(`${API_BASE}/api/mynutrition/stores/${storeId}`, { cache: 'no-store' });
   if (!response.ok) {
     const details = (await response.text()).trim().slice(0, 300);
     throw new Error(
@@ -161,30 +172,26 @@ async function loadStoreSwitcher() {
 }
 
 joinStoreButton.addEventListener('click', async () => {
-  const value = prompt('Enter the store ID to join:');
-  if (value == null || !value.trim()) return;
-
-  const storeId = Number(value);
-  if (!Number.isSafeInteger(storeId) || storeId <= 0) {
-    setStatus('Enter a valid positive store ID.', true);
-    return;
-  }
+  const storeName = prompt('Enter the name of the store you want to join:');
+  if (storeName == null || !storeName.trim()) return;
+  const ownerEmail = prompt('Optional: enter the store owner\'s email, or leave blank:') ?? '';
+  const note = prompt('Optional: add a note for the administrator:') ?? '';
 
   joinStoreButton.disabled = true;
   try {
-    const response = await fetch(`${storeApi}/join-store`, {
+    const response = await fetch(`${API_BASE}/api/mynutrition/join-requests`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ storeId }),
+      body: JSON.stringify({ storeName: storeName.trim(), ownerEmail: ownerEmail.trim(), note: note.trim() }),
     });
     const data = await response.json();
     if (!response.ok) {
       throw new Error(data.error || `Join request failed (HTTP ${response.status}).`);
     }
-    await loadData();
+    setStatus(data.message || 'Request sent. An administrator will review it.');
   } catch (error) {
-    console.error('Failed to join store:', error);
-    setStatus(`Could not join store: ${error.message}`, true);
+    console.error('Failed to send join request:', error);
+    setStatus(`Could not send join request: ${error.message}`, true);
   } finally {
     joinStoreButton.disabled = false;
   }
