@@ -1,4 +1,3 @@
-/* Temporarily disabled: homepage text no longer matches these assertions. Re-enable after updating.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -24,7 +23,7 @@ const root = path.join(__dirname, '..');
 const source = (directory, file) => fs.readFileSync(path.join(root, directory, file), 'utf8');
 const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const guide = source('mynutrition-guide', 'index.html');
-assert.match(home, /href="\/mynutrition-guide\/#request-access">Request MyNutrition Access/);
+assert.match(home, /href="\/mynutrition-guide\/#request-access">Request access<\/a>/);
 assert.match(guide, /id="access-request-form"/);
 assert.match(guide, /src="\/mynutrition-guide\/access-request\.js\?v=1"/);
 
@@ -80,4 +79,3 @@ assert.match(guide, /src="\/mynutrition-guide\/access-request\.js\?v=1"/);
   assert.equal(list.children[0].removed, true);
   console.log('Access request form and management tests passed.');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
-*/
