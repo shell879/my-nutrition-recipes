@@ -99,12 +99,15 @@ corresponding Cloudflare Access applications. Deploy the updated Worker before
 the updated site. MyNutrition's menu and admin share its stores. Existing
 stores are assigned to Recipe Builder; the first MyNutrition
 visit creates a separate empty store. Store numbers cannot be joined across apps.
-The Christmas and MyNutrition editors offer **Share Number** in the album/store
+The Christmas editor offers **Share Number** in the album
 panel only for the user's own store, using the active ID returned by their
 `my-stores` API. Someone who signs in
 can enter that number using **Join**. Share only with trusted people: the
 current join endpoint has no invitation or approval check, and shared access
-may include editing. A local browser draft has no shareable API store number.
+may include editing. MyNutrition has no Share Number. Joining a MyNutrition store
+creates a request (`POST /api/mynutrition/join-requests`) that an administrator
+approves, and the approver sets the role (Editor or Viewer). The old
+`/api/join-store` call returns 410 for MyNutrition. A local browser draft has no shareable API store number.
 Its recipe editor does not include image scanning or AI identification.
 The home page links to the MyNutrition menu and its separate admin page.
 Configure distinct Cloudflare Access policies for `/mynutrition/` and
