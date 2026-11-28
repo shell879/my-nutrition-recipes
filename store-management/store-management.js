@@ -30,9 +30,58 @@ async function request(path, body) {
   return result;
 }
 
+function heading(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+
+function memberList(members, store, emptyText) {
+  const list = document.createElement('ul');
+  list.className = 'member-list';
+  if (!members.length) {
+    const empty = document.createElement('li');
+    empty.textContent = emptyText;
+    list.appendChild(empty);
+    return list;
+  }
+  for (const member of members) {
+    const row = document.createElement('li');
+    const email = document.createElement('span');
+    email.textContent = member.email;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Delete';
+    remove.setAttribute('aria-label', `Delete ${member.email} from ${store.name}`);
+    remove.addEventListener('click', async () => {
+      if (busy) return;
+      const access = member.owner ? 'as an owner of' : 'from';
+      if (!window.confirm(`Delete ${member.email} ${access} "${store.name}"?\n\nThis removes only this person's access. The store is not deleted.`)) return;
+      busy = true;
+      remove.disabled = true;
+      try {
+        await request('update-user', { email: member.email, storeId: store.id, role: 'none' });
+        const message = `Removed ${member.email} from "${store.name}".`;
+        status(message);
+        try { await refresh(); } catch (error) { status(`${message}\nCould not refresh: ${error.message}`, true); }
+      } catch (error) { status(error.message, true); }
+      finally { busy = false; remove.disabled = false; }
+    });
+    row.append(email, remove);
+    list.appendChild(row);
+  }
+  return list;
+}
+
+function cardSection(title, children) {
+  const section = document.createElement('section');
+  section.className = 'store-card-section';
+  section.append(heading('h4', title), ...children);
+  return section;
+}
+
 async function refresh() {
   const { stores } = await request('stores');
-  updateDrinkUploadStores(stores);
   $('stores').replaceChildren();
   if (!stores.length) {
     const item = document.createElement('li');
@@ -41,11 +90,21 @@ async function refresh() {
   }
   for (const store of stores) {
     const item = document.createElement('li');
-    const owners = store.members.filter((member) => member.owner).map((member) => member.email);
-    const others = store.members.filter((member) => !member.owner).map((member) => member.email);
-    const details = document.createElement('span');
-    details.textContent = `${store.name} (${store.id}) — Owner: ${owners.join(', ') || 'unknown'}; Other access: ${others.join(', ') || 'none'}`;
-    const visibilityLabel = document.createElement('label');
+    const owners = store.members.filter((member) => member.owner);
+    const viewers = store.members.filter((member) => !member.owner && member.role !== 'editor');
+    const editors = store.members.filter((member) => !member.owner && member.role === 'editor');
+    const card = document.createElement('article');
+    card.className = 'store-card';
+    card.append(
+      heading('h3', `${store.name} (${store.id})`),
+      cardSection('Owner', [memberList(owners, store, 'No owner assigned.')]),
+      cardSection('Other access', [
+        heading('h5', 'Viewers'),
+        memberList(viewers, store, 'No viewers.'),
+        heading('h5', 'Editors'),
+        memberList(editors, store, 'No editors.'),
+      ]),
+    );    const visibilityLabel = document.createElement('label');
     visibilityLabel.className = 'visibility-toggle';
     const visibility = document.createElement('input');
     visibility.type = 'checkbox';
@@ -80,33 +139,71 @@ async function refresh() {
       } catch (error) { visibility.checked = store.publicSlideshow; status(error.message, true); }
       finally { busy = false; visibility.disabled = false; }
     });
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = 'Delete';
-    button.addEventListener('click', async () => {
+    const actions = document.createElement('div');
+    actions.className = 'store-card-actions';
+    actions.append(visibilityLabel);
+    card.appendChild(actions);
+
+    const deleteStore = document.createElement('button');
+    deleteStore.type = 'button';
+    deleteStore.textContent = 'Delete store';
+    deleteStore.addEventListener('click', async () => {
       if (busy) return;
-      if (!window.confirm(`Permanently delete "${store.name}" (${store.id}) and remove access for its members?\n\nThere is no automatic backup. This cannot be undone.`)) return;
+      const people = store.members.length;
+      if (!window.confirm(`Permanently delete "${store.name}" (${store.id})?\n\n${people} ${people === 1 ? 'person' : 'people'} will lose access to it. There is no automatic backup. This cannot be undone.`)) return;
       busy = true;
-      button.disabled = true;
+      deleteStore.disabled = true;
       try {
         await request('delete', { storeId: store.id });
         const message = `Deleted "${store.name}" (${store.id}).`;
         status(message);
         try { await refresh(); } catch (error) { status(`${message}\nCould not refresh: ${error.message}`, true); }
       } catch (error) { status(error.message, true); }
-      finally { busy = false; button.disabled = false; }
+      finally { busy = false; deleteStore.disabled = false; }
     });
-    item.appendChild(details);
-    item.appendChild(visibilityLabel);
-    item.appendChild(button);
+    const danger = document.createElement('div');
+    danger.className = 'store-card-danger';
+    danger.appendChild(deleteStore);
+    card.appendChild(danger);
+    item.appendChild(card);
     $('stores').appendChild(item);
   }
+  const ownerStore = $('owner-store');
+  const previous = ownerStore.value;
+  ownerStore.replaceChildren(...stores.map((store) => {
+    const option = document.createElement('option');
+    option.value = String(store.id);
+    option.textContent = `${store.name} (${store.id})`;
+    return option;
+  }));
+  if (stores.some((store) => String(store.id) === previous)) ownerStore.value = previous;
 }
 
 function storesStatus(message, error = false) {
   $('stores-status').textContent = message;
   $('stores-status').classList.toggle('error', error);
 }
+
+$('owner-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (busy) return;
+  const storeId = Number($('owner-store').value);
+  const storeName = $('owner-store').selectedOptions[0]?.textContent ?? '';
+  const email = $('owner-email').value.trim();
+  if (!Number.isSafeInteger(storeId) || storeId <= 0) { status('Choose a store first.', true); return; }
+  if (!window.confirm(`Make ${email} an owner of "${storeName}"?\n\nOwners can rename the store and remove other owners.`)) return;
+  busy = true;
+  const button = event.currentTarget.querySelector('button');
+  button.disabled = true;
+  try {
+    await request('add-owner', { email, storeId });
+    const message = `${email} is now an owner of "${storeName}".`;
+    status(message);
+    event.currentTarget.reset();
+    try { await refresh(); } catch (error) { status(`${message}\nCould not refresh: ${error.message}`, true); }
+  } catch (error) { status(error.message, true); }
+  finally { busy = false; button.disabled = false; }
+});
 
 $('refresh').addEventListener('click', async () => {
   storesStatus('Loading stores...');
@@ -135,141 +232,6 @@ $('add-form').addEventListener('submit', async (event) => {
 
 refresh().then(() => storesStatus('Stores loaded.'))
   .catch((error) => storesStatus(`Could not load stores: ${error.message}`, true));
-
-let drinkUploadStoreId = '';
-let drinkUploadRevision = null;
-let drinkUploadOriginalText = '';
-let drinkUploadBusy = false;
-
-function drinkUploadStatus(message, error = false) {
-  $('drink-upload-status').textContent = message;
-  $('drink-upload-status').classList.toggle('error', error);
-}
-
-function updateDrinkUploadStores(stores) {
-  const select = $('drink-upload-store');
-  const selected = select.value;
-  const placeholder = document.createElement('option');
-  placeholder.value = '';
-  placeholder.textContent = 'Choose a store';
-  const options = stores.map((store) => {
-    const option = document.createElement('option');
-    option.value = String(store.id);
-    option.textContent = `${store.name} (${store.id})`;
-    return option;
-  });
-  select.replaceChildren(placeholder, ...options);
-  if (stores.some((store) => String(store.id) === selected)) {
-    select.value = selected;
-  } else if (selected) {
-    drinkUploadRevision = null;
-    $('drink-upload-editor').readOnly = true;
-    $('drink-upload-submit').disabled = true;
-    drinkUploadStatus('The selected store is no longer available. Copy any unsaved edits before choosing another store.', true);
-  }
-  $('drink-upload-preview').disabled = drinkUploadBusy || !select.value;
-}
-
-function drinkEditorHasChanges() {
-  return $('drink-upload-editor').value !== drinkUploadOriginalText;
-}
-
-function setDrinkUploadBusy(value) {
-  drinkUploadBusy = value;
-  $('drink-upload-store').disabled = value;
-  $('drink-upload-preview').disabled = value || !$('drink-upload-store').value;
-  $('drink-upload-editor').readOnly = value || !drinkUploadRevision;
-  $('drink-upload-submit').disabled = value || !drinkUploadRevision;
-}
-
-$('drink-upload-store').addEventListener('change', () => {
-  const select = $('drink-upload-store');
-  if (drinkEditorHasChanges() && !window.confirm('Discard the unsaved drink editor changes?')) {
-    select.value = drinkUploadStoreId;
-    return;
-  }
-  drinkUploadStoreId = select.value;
-  drinkUploadRevision = null;
-  drinkUploadOriginalText = '';
-  $('drink-upload-editor').value = '';
-  $('drink-upload-categories').replaceChildren();
-  $('drink-upload-editor').readOnly = true;
-  $('drink-upload-submit').disabled = true;
-  $('drink-upload-preview').disabled = !select.value;
-  drinkUploadStatus('Preview the selected store before editing.');
-});
-
-$('drink-upload-preview').addEventListener('click', async () => {
-  if (drinkEditorHasChanges() && !window.confirm('Discard the unsaved drink editor changes and reload?')) return;
-  const storeId = $('drink-upload-store').value;
-  if (!storeId) return;
-  setDrinkUploadBusy(true);
-  drinkUploadStatus('Loading drink recipes...');
-  try {
-    const result = await request(`drink-recipes?storeId=${encodeURIComponent(storeId)}`);
-    if ($('drink-upload-store').value !== storeId) {
-      throw new Error('The selected store is no longer available.');
-    }
-    if (result.storeId !== Number(storeId) || !Array.isArray(result.drinkRecipes) ||
-        !Array.isArray(result.categories) || typeof result.revision !== 'string') {
-      throw new Error('The API returned an invalid drink preview.');
-    }
-    const categoryItems = result.categories.map((category) => {
-      const item = document.createElement('li');
-      item.textContent = `${category.id}: ${category.name}`;
-      return item;
-    });
-    if (!categoryItems.length) {
-      const item = document.createElement('li');
-      item.textContent = 'No categories are available for this store.';
-      categoryItems.push(item);
-    }
-    $('drink-upload-categories').replaceChildren(...categoryItems);
-    drinkUploadStoreId = storeId;
-    drinkUploadRevision = result.revision;
-    drinkUploadOriginalText = JSON.stringify(result.drinkRecipes, null, 2);
-    $('drink-upload-editor').value = drinkUploadOriginalText;
-    drinkUploadStatus(`Loaded ${result.drinkRecipes.length} drink recipe${result.drinkRecipes.length === 1 ? '' : 's'}. Edit or paste a JSON array, then replace the store's drinks.`);
-  } catch (error) {
-    drinkUploadStatus(`Could not preview drinks: ${error.message}`, true);
-  } finally {
-    setDrinkUploadBusy(false);
-  }
-});
-
-$('drink-upload-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  if (!drinkUploadRevision || $('drink-upload-store').value !== drinkUploadStoreId) {
-    drinkUploadStatus('Preview the selected store before replacing drinks.', true);
-    return;
-  }
-  let recipes;
-  try {
-    recipes = JSON.parse($('drink-upload-editor').value);
-    if (!Array.isArray(recipes)) throw new Error('Enter a JSON array of drink recipes.');
-  } catch (error) {
-    drinkUploadStatus(`Invalid drink JSON: ${error.message}`, true);
-    return;
-  }
-  const storeName = $('drink-upload-store').selectedOptions[0].textContent;
-  if (!window.confirm(`Replace all drinks for "${storeName}" with ${recipes.length} drink recipe${recipes.length === 1 ? '' : 's'}?${recipes.length ? '' : '\n\nThis will remove all existing drinks from the store.'}`)) return;
-  setDrinkUploadBusy(true);
-  drinkUploadStatus('Replacing drink recipes...');
-  try {
-    await request('drink-recipes', {
-      storeId: Number(drinkUploadStoreId),
-      revision: drinkUploadRevision,
-      drinkRecipes: recipes,
-    });
-    drinkUploadRevision = null;
-    drinkUploadOriginalText = $('drink-upload-editor').value;
-    drinkUploadStatus(`Replaced the drinks for "${storeName}". Preview again to make further changes.`);
-  } catch (error) {
-    drinkUploadStatus(`Could not replace drinks: ${error.message}`, true);
-  } finally {
-    setDrinkUploadBusy(false);
-  }
-});
 
 let productsReady = false;
 let productsBusy = false;

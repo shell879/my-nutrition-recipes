@@ -6,15 +6,35 @@ const apiBase = isLocalDevelopment
   : '';
 
 const storeApi = `${apiBase}/api/mynutrition/admin`;
-const apiEndpoint = `${storeApi}/recipes`;
+
+function storeRecordUrl(storeId) {
+  return `${apiBase}/api/mynutrition/stores/${storeId}`;
+}
+
+function storeSaveUrl(storeId) {
+  return `${apiBase}/api/mynutrition/admin/stores/${storeId}`;
+}
+
+async function fetchActiveStoreId() {
+  const response = await fetch(`${storeApi}/my-stores`, { cache: 'no-store' });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || `Store list request failed (HTTP ${response.status}).`);
+  }
+  const active = Array.isArray(data.stores) ? data.stores.find((store) => store.active) : null;
+  if (!active) throw new Error('You do not have Editor access to any store. Ask an owner for Editor access, or use Join to request it.');
+  return active;
+}
 
 const state = {
   data: null,
   storeId: null,
+  apiStoreId: null,
+  revision: null,
   editingDrinkId: null,
   editingFlavorIndex: null,
   sourceMode: 'api',
-  query: '',
+  canRenameStore: true,
 };
 
 const defaultFlavorProfiles = [];
@@ -120,6 +140,7 @@ async function loadData() {
     $('input[name="sourceMode"][value="local"]').checked = sourceMode === 'local';
   }
   state.sourceMode = sourceMode;
+  state.canRenameStore = true;
   localStorage.setItem('mnr-nutrition-admin-source', state.sourceMode);
   setStatus(`Loading ${sourceMode === 'local' ? 'Local' : 'API'} data…`);
 
@@ -138,25 +159,15 @@ async function loadData() {
       }
       response = await fetch(localDataUrl);
     } else {
-      response = await fetch(apiEndpoint);
+      const active = await fetchActiveStoreId();
+      state.apiStoreId = active.storeId;
+      state.canRenameStore = active.owned;
+      response = await fetch(storeRecordUrl(active.storeId));
     }
     if (requestId !== loadRequestId) return;
 
     if (!response.ok) {
       const details = (await response.text()).trim().slice(0, 300);
-      if (response.status === 404 && details.includes('"No data found"')) {
-        state.data = {
-          stores: [{ id: 1, name: 'My Recipes', active: true }],
-          categories: [],
-          drinkRecipes: [],
-        };
-        state.storeId = 1;
-        $('#editor').classList.remove('hidden');
-        render();
-        setStatus('New store — add your first category or recipe.');
-        await loadStoreSwitcher();
-        return;
-      }
       throw new Error(
         `Could not load ${sourceMode} data (HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ''}).`
         + (details ? ` Server response: ${details}` : ''),
@@ -166,6 +177,7 @@ async function loadData() {
     if (requestId !== loadRequestId) return;
     validateData(data);
     state.data = data;
+    state.revision = sourceMode === 'api' ? response.headers.get('ETag')?.replace(/"/g, '') ?? null : null;
     state.storeId = data.stores.find((store) => store.active !== false)?.id ?? data.stores[0]?.id ?? null;
     $('#editor').classList.remove('hidden');
     render();
@@ -175,7 +187,7 @@ async function loadData() {
     if (requestId !== loadRequestId) return;
     console.error(`Failed to load ${sourceMode} data:`, error);
     const message = sourceMode === 'api' && error instanceof TypeError
-      ? `Could not reach ${apiEndpoint}. Check that the Worker route is deployed and allows requests from this site. (${error.message})`
+      ? `Could not reach ${storeRecordUrl(state.apiStoreId)}. Check that the Worker route is deployed and allows requests from this site. (${error.message})`
       : sourceMode === 'local' && error instanceof TypeError
         ? `Could not reach ${localDataUrl.pathname}. Confirm ${localDataName} is served from the site root. (${error.message})`
         : error.message || `Unable to load ${sourceMode} data.`;
@@ -184,34 +196,28 @@ async function loadData() {
   }
 }
 $('#joinStoreButton').addEventListener('click', async (event) => {
-  const value = prompt('Enter the store ID to join:');
-  if (value == null || !value.trim()) return;
-
-  const storeId = Number(value);
-  if (!Number.isSafeInteger(storeId) || storeId <= 0) {
-    setStatus('Enter a valid positive store ID.', true);
-    return;
-  }
+  const storeName = prompt('Enter the name of the store you want to join:');
+  if (storeName == null || !storeName.trim()) return;
+  const ownerEmail = prompt('Optional: enter the store owner\'s email, or leave blank:') ?? '';
+  const note = prompt('Optional: add a note for the administrator:') ?? '';
 
   const button = event.currentTarget;
   storeSharing.hide();
   button.disabled = true;
   try {
-    const response = await fetch(`${storeApi}/join-store`, {
+    const response = await fetch(`${apiBase}/api/mynutrition/join-requests`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ storeId }),
+      body: JSON.stringify({ storeName: storeName.trim(), ownerEmail: ownerEmail.trim(), note: note.trim() }),
     });
     const data = await response.json();
     if (!response.ok) {
       throw new Error(data.error || `Join request failed (HTTP ${response.status}).`);
     }
-    setStatus(`Joined store ${storeId} — reloading…`);
-    await loadData();
+    setStatus(data.message || 'Request sent. An administrator will review it.');
   } catch (error) {
-    console.error('Failed to join store:', error);
-    setStatus(`Join failed: ${error.message}`, true);
-    await loadStoreSwitcher();
+    console.error('Failed to send join request:', error);
+    setStatus(`Could not send join request: ${error.message}`, true);
   } finally {
     button.disabled = false;
   }
@@ -232,7 +238,7 @@ async function loadStoreSwitcher() {
     }
 
     select.innerHTML = data.stores.map((store) =>
-      `<option value="${escapeHtml(store.storeId)}" ${store.active ? 'selected' : ''}>${escapeHtml(store.name)}</option>`
+      `<option value="${escapeHtml(store.storeId)}" ${store.active ? 'selected' : ''}>${escapeHtml(store.name)}${store.role ? ` (${store.role === 'editor' ? 'Editor' : 'Viewer'})` : ''}</option>`
     ).join('');
     select.disabled = data.stores.length < 2;
     storeSharing.update(data.stores, generation);
@@ -325,6 +331,7 @@ function render() {
   const stores = state.data.stores;
   const store = stores.find((item) => item.id === state.storeId);
   $('#storeInfo [data-field="name"]').value = store?.name || '';
+  $('#storeInfo [data-field="name"]').disabled = !state.canRenameStore;
   const storeName = store?.name || 'Store';
   $('#albumSummary').textContent = storeName;
   document.title = `${storeName} | MyNutrition Admin`;
@@ -659,11 +666,14 @@ async function saveData() {
   saveButton.disabled = true;
   setStatus('Saving all changes to API…');
   try {
-    const response = await fetch(apiEndpoint, {
-      method: 'POST',
+    const response = await fetch(storeSaveUrl(state.apiStoreId), {
+      method: 'PUT',
       body: JSON.stringify(state.data),
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'If-Match': `"${state.revision}"` },
     });
+    if (response.status === 409) {
+      throw new Error('This store changed since you loaded it. Reload to see the latest changes, then save again.');
+    }
     if (!response.ok) {
       const details = (await response.text()).trim().slice(0, 300);
       throw new Error(
@@ -671,11 +681,13 @@ async function saveData() {
         + (details ? ` Server response: ${details}` : ''),
       );
     }
+    const result = await response.json();
+    state.revision = result.revision ?? state.revision;
     setStatus('Saved all changes to the API.');
   } catch (error) {
     console.error('Failed to save API data:', error);
     setStatus(error instanceof TypeError
-      ? `Could not reach ${apiEndpoint}. Check that the Worker route is deployed and allows requests from this site. (${error.message})`
+      ? `Could not reach ${storeRecordUrl(state.apiStoreId)}. Check that the Worker route is deployed and allows requests from this site. (${error.message})`
       : error.message || 'Unable to save data to the API.');
   } finally {
     saveButton.disabled = false;
