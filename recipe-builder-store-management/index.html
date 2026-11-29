@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recipe Builder Store Management</title>
+    <link rel="stylesheet" href="/navigation.css?v=4" />
+    <link rel="stylesheet" href="/store-management/store-management.css?v=rb-admin-2" />
+  </head>
+  <body>
+    <header class="site-header app-header">
+      <nav class="site-nav" aria-label="Admin pages">
+        <a class="site-nav-home" href="/" aria-label="Shell Designz home"><img src="/logo.png" alt=""><span>Home</span></a>
+        <a href="/store-management/">MyNutrition admin</a>
+        <a href="/Christmas/">Recipe Builder app</a>
+        <a href="/mynutrition/">MyNutrition app</a>
+      </nav>
+    </header>
+    <main>
+      <div class="page-intro">
+        <p class="eyebrow">Shell Designz administration</p>
+        <h1>Recipe Builder Store Management</h1>
+        <p class="notice">Changes affect real albums. Owners invite viewers from Share your recipes on the Christmas page, and only the platform admin grants editors.</p>
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+      <section>
+        <h2>Add a person to a store</h2>
+        <p>Add someone directly as Owner, Editor, or Viewer. Owners can invite viewers from the Christmas page instead.</p>
+        <div id="addForm"></div>
+      </section>
+      <section>
+        <h2>Stores and members</h2>
+        <p>Change roles, remove people, or cancel pending invites. An owner can be removed only while another owner remains.</p>
+        <div id="storeList" class="rb-store-grid"></div>
+      </section>
+    </main>
+    <script src="/recipe-builder-store-management/recipe-builder-store-management.js?v=members-7"></script>
+  </body>
+</html>

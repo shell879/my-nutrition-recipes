@@ -311,7 +311,10 @@ let activeStoreRole = null;
 // Editors can't change the store name. The Worker enforces both.
 function applyStoreRole() {
   $('#editor').classList.toggle('viewer-readonly', activeStoreRole === 'viewer');
-  $('#storeInfo [data-field="name"]').disabled = Boolean(activeStoreRole) && activeStoreRole !== 'owner';
+  $('#editor').classList.toggle('editor-no-categories', activeStoreRole === 'editor');
+  const nameLocked = Boolean(activeStoreRole) && activeStoreRole !== 'owner';
+  $('#storeInfo [data-field="name"]').disabled = nameLocked;
+  $('#storeNameOwnerNote').hidden = !nameLocked;
   if (activeStoreRole === 'viewer') setStatus('You can view this store but cannot change it.');
 }
 

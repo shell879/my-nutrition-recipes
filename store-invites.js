@@ -11,7 +11,10 @@ function initStoreInvites({ storeApi, setStatus, onAccepted }) {
   const form = document.getElementById('inviteForm');
   const emailInput = document.getElementById('inviteEmail');
   const ownerList = document.getElementById('ownerInviteList');
-  const myTitle = document.getElementById('myInvitesTitle');
+  const sendTitle = document.getElementById('sendInviteTitle');
+  const sentTitle = document.getElementById('sentInvitesTitle');
+  const ownerNote = document.getElementById('inviteOwnerNote');
+  const myBox = document.getElementById('myInvitesBox');
   const myList = document.getElementById('myInviteList');
   let ownedStoreId = null;
   let generation = 0;
@@ -21,10 +24,13 @@ function initStoreInvites({ storeApi, setStatus, onAccepted }) {
     ownedStoreId = null;
     section.hidden = true;
     section.classList.remove('has-pending');
+    sendTitle.hidden = true;
+    sentTitle.hidden = true;
+    ownerNote.hidden = true;
     form.hidden = true;
     emailInput.value = '';
     ownerList.replaceChildren();
-    myTitle.hidden = true;
+    myBox.hidden = true;
     myList.replaceChildren();
   }
 
@@ -67,7 +73,7 @@ function initStoreInvites({ storeApi, setStatus, onAccepted }) {
   }
 
   function renderPendingForMe(invites) {
-    myTitle.hidden = invites.length === 0;
+    myBox.hidden = invites.length === 0;
     myList.replaceChildren(...invites.map((invite) => row(
       `${invite.storeName} (#${invite.storeId}, viewer) — invited by ${invite.invitedBy}, expires ${new Date(invite.expiresAt).toLocaleDateString()}`,
       [['Accept', 'accept'], ['Decline', 'decline']],
@@ -118,6 +124,9 @@ function initStoreInvites({ storeApi, setStatus, onAccepted }) {
     const activeStore = stores.find((store) => store.active === true);
     ownedStoreId = activeStore?.owned === true ? activeStore.storeId : null;
     section.hidden = false;
+    sendTitle.hidden = ownedStoreId === null;
+    sentTitle.hidden = ownedStoreId === null;
+    ownerNote.hidden = ownedStoreId !== null;
     form.hidden = ownedStoreId === null;
     ownerList.replaceChildren();
     refresh().catch((error) => reportError('Could not load invites:', error));
