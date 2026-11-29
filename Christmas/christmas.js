@@ -329,9 +329,10 @@ $('#joinStoreButton').addEventListener('click', async () => {
 // ── Store switcher dropdown ──
 let activeStoreRole = null;
 
-// Viewers get a read-only editor; editors can't change the store name. The Worker enforces both.
+// Viewers see the store read-only: write controls are hidden, but search, filter, and Shop still work.
+// Editors can't change the store name. The Worker enforces both.
 function applyStoreRole() {
-  $('#editor').inert = activeStoreRole === 'viewer';
+  $('#editor').classList.toggle('viewer-readonly', activeStoreRole === 'viewer');
   $('#storeInfo [data-field="name"]').disabled = Boolean(activeStoreRole) && activeStoreRole !== 'owner';
   if (activeStoreRole === 'viewer') setStatus('You can view this store but cannot change it.');
 }

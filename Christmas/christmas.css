@@ -54,6 +54,18 @@
   min-width: 0;
 }
 
+/* Viewers: hide every control that adds, edits, or deletes. The Worker also blocks saves. */
+#editor.viewer-readonly :is(
+  #addDrinkButton, #saveButton, #addCategoryButton, #addFlavorButton,
+  #joinStoreButton, #shareStoreButton, .image-upload, .image-upload-note,
+  .recipe-from-name, details:has(> #storeColors),
+  [data-action="edit-drink"], [data-action="delete-drink"],
+  [data-action="edit-category"], [data-action="delete-category"],
+  [data-action="edit-flavor"], [data-action="delete-flavor"]
+) {
+  display: none !important;
+}
+
 .christmas-admin .recipe-category-filter select {
   max-width: min(16rem, 65vw);
 }
