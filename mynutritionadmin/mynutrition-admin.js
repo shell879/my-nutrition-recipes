@@ -35,6 +35,7 @@ const state = {
   editingFlavorIndex: null,
   sourceMode: 'api',
   canRenameStore: true,
+  query: '',
 };
 
 const defaultFlavorProfiles = [];
