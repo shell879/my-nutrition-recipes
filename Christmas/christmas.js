@@ -95,6 +95,7 @@ $('#addFlavorButton').addEventListener('click', addFlavor);
 $('#saveButton').addEventListener('click', saveData);
 $('#downloadButton').addEventListener('click', downloadData);
 const storeSharing = initStoreSharing({ storeApi, getSourceMode: () => state.sourceMode, setStatus });
+const storeInvites = initStoreInvites({ storeApi, setStatus, onAccepted: loadStoreSwitcher });
 $('#pickOneButton').addEventListener('click', openDrinkPicker);
 $('#closePickerButton').addEventListener('click', () => drinkPicker.close());
 pickButton.addEventListener('click', pickOneRecipe);
@@ -304,28 +305,6 @@ async function loadData() {
     $('#editor').classList.add('hidden');
   }
 }
-$('#joinStoreButton').addEventListener('click', async () => {
-  const storeId = prompt('Enter the store ID to join:');
-  if (!storeId) return;
-
-  storeSharing.hide();
-  try {
-    const res = await fetch(`${storeApi}/join-store`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ storeId: Number(storeId) }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-    setStatus('Joined store ' + storeId + ' — reloading…');
-    await loadData();
-  } catch (error) {
-    console.error('Failed to join store:', error);
-    setStatus('Join failed: ' + error.message, true);
-    await loadStoreSwitcher();
-  }
-});
-
 // ── Store switcher dropdown ──
 let activeStoreRole = null;
 
@@ -353,6 +332,7 @@ async function loadStoreSwitcher() {
     activeStoreRole = data.stores.find(s => s.active)?.role ?? null;
     applyStoreRole();
     storeSharing.update(data.stores, generation);
+    storeInvites.update(data.stores);
   } catch (error) {
     console.error('Failed to load store list:', error);
     setStatus(`Data loaded, but stores could not be listed: ${error.message}`, true);
@@ -362,6 +342,7 @@ async function loadStoreSwitcher() {
 $('#storeSwitcher').addEventListener('change', async (event) => {
   const storeId = Number(event.target.value);
   storeSharing.hide();
+  storeInvites.hide();
   try {
     const res = await fetch(`${storeApi}/switch-store`, {
       method: 'POST',
