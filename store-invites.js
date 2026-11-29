@@ -62,8 +62,11 @@ function initStoreInvites({ storeApi, setStatus, onAccepted }) {
     return item;
   }
 
+  function setHighlight(waitingForMe, waitingFromMe) {
+    section.classList.toggle('has-pending', waitingForMe + waitingFromMe > 0);
+  }
+
   function renderPendingForMe(invites) {
-    section.classList.toggle('has-pending', invites.length > 0);
     myTitle.hidden = invites.length === 0;
     myList.replaceChildren(...invites.map((invite) => row(
       `${invite.storeName} (#${invite.storeId}, viewer) — invited by ${invite.invitedBy}, expires ${new Date(invite.expiresAt).toLocaleDateString()}`,
@@ -90,12 +93,18 @@ function initStoreInvites({ storeApi, setStatus, onAccepted }) {
     const requestGeneration = generation;
     const mine = await getJson(`${storeApi}/invites`);
     if (requestGeneration !== generation) return;
-    renderPendingForMe(mine.invites.filter((invite) => invite.status === 'pending'));
+    const pendingForMe = mine.invites.filter((invite) => invite.status === 'pending');
+    renderPendingForMe(pendingForMe);
 
-    if (ownedStoreId === null) return;
+    if (ownedStoreId === null) {
+      setHighlight(pendingForMe.length, 0);
+      return;
+    }
     const ownerData = await getJson(`${storeApi}/invites?storeId=${ownedStoreId}`);
     if (requestGeneration !== generation) return;
     renderOwnerInvites(ownerData.invites);
+    const pendingFromMe = ownerData.invites.filter((invite) => invite.status === 'pending');
+    setHighlight(pendingForMe.length, pendingFromMe.length);
   }
 
   function reportError(prefix, error) {
