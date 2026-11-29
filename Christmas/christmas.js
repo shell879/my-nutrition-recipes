@@ -327,6 +327,15 @@ $('#joinStoreButton').addEventListener('click', async () => {
 });
 
 // ── Store switcher dropdown ──
+let activeStoreRole = null;
+
+// Viewers get a read-only editor; editors can't change the store name. The Worker enforces both.
+function applyStoreRole() {
+  $('#editor').inert = activeStoreRole === 'viewer';
+  $('#storeInfo [data-field="name"]').disabled = Boolean(activeStoreRole) && activeStoreRole !== 'owner';
+  if (activeStoreRole === 'viewer') setStatus('You can view this store but cannot change it.');
+}
+
 async function loadStoreSwitcher() {
   const generation = storeSharing.beginUpdate();
   try {
@@ -340,6 +349,8 @@ async function loadStoreSwitcher() {
       const roleLabel = roleLabels[s.role] ?? '';
       return `<option value="${escapeHtml(s.storeId)}" data-role-label="${escapeHtml(roleLabel)}" ${s.active ? 'selected' : ''}>${escapeHtml(s.name)}${roleLabel ? ` (${roleLabel})` : ''}</option>`;
     }).join('');
+    activeStoreRole = data.stores.find(s => s.active)?.role ?? null;
+    applyStoreRole();
     storeSharing.update(data.stores, generation);
   } catch (error) {
     console.error('Failed to load store list:', error);
