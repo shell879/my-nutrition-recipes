@@ -6,7 +6,7 @@
     <title>Recipe Identification</title>
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="stylesheet" href="./christmas.css?v=category-filter-1" />
+    <link rel="stylesheet" href="./christmas.css?v=share-panel-17" />
     <link rel="stylesheet" href="/navigation.css?v=1" />
     <link rel="manifest" href="/manifest.json">
     <script>navigator.serviceWorker.register('/service-worker.js')</script>
@@ -23,7 +23,10 @@
         <p>Store, organize, and identify your favorite recipes in seconds.</p>
         <button id="downloadButton" type="button" class="quiet-button">Download Recipes</button>
       </div>
-      <button id="pickOneButton" type="button" class="quiet-button">Pick One</button>
+      <div class="pick-one">
+        <button id="pickOneButton" type="button" class="quiet-button">Pick One</button>
+        <p class="pick-one-note">Can't decide? Let your recipes choose for you.</p>
+      </div>
       <label class="store-switcher">
         <span class="visually-hidden">Select store</span>
         <select id="storeSwitcher"></select>
@@ -43,12 +46,9 @@
       <section id="editor" class="hidden">
         <details class="panel category-panel album-panel">
           <summary id="albumSummary">Album</summary>
-          <div class="album-actions">
-            <button id="joinStoreButton" type="button">Join</button>
-            <button id="shareStoreButton" type="button" hidden>Share Number</button>
-          </div>
           <div id="storeInfo" class="store-info">
-            <label>Change Name<input type="text" data-field="name" /></label>
+            <label>Name<input type="text" data-field="name" /></label>
+            <p id="storeNameOwnerNote" class="owner-only-note" hidden>Only an owner can change the album name or categories.</p>
           </div>
           <details class="panel category-panel">
             <summary>Screen colors</summary>
@@ -67,10 +67,32 @@
             <div id="categoryList" class="item-list"></div>
           </details>
         </details>
+        <details id="inviteSection" class="panel category-panel invite-section" hidden>
+          <summary>Share your recipes</summary>
+          <p class="invite-intro">Share Grandma's recipes with family and friends. Invite them by email to view your recipes.</p>
+          <div id="myInvitesBox" class="invite-waiting" hidden>
+            <h3 id="myInvitesTitle" class="invite-heading">Invites waiting for you</h3>
+            <ul id="myInviteList" class="invite-list"></ul>
+          </div>
+          <p id="inviteOwnerNote" class="invite-owner-note" hidden>Only a store owner can send invites. To share this store with someone new, ask an owner to send them an invite.</p>
+          <h3 id="sendInviteTitle" class="invite-heading invite-heading--owner" hidden>Send an invite</h3>
+          <form id="inviteForm" hidden>
+            <label>Family &amp; friends email <input id="inviteEmail" type="email" required autocomplete="off" /></label>
+            <button type="submit">Send invite</button>
+          </form>
+          <h3 id="sentInvitesTitle" class="invite-heading invite-heading--owner" hidden>Invites you sent</h3>
+          <ul id="ownerInviteList" class="invite-list"></ul>
+        </details>
         <div class="toolbar">
           <button id="addDrinkButton" type="button" class="primary">Add Recipe</button>
           <button id="saveButton" type="button">Save draft</button>
         </div>
+        <section class="ai-tools" aria-labelledby="aiToolsHeading">
+          <div class="ai-tools-header">
+            <h2 id="aiToolsHeading">AI tools</h2>
+            <span class="ai-tools-badge">Usage monitored</span>
+          </div>
+          <p class="ai-tools-note">AI features are metered and may require additional access in the future.</p>
         <div class="panel image-upload">
           <div class="image-upload-content">
             <h2>Scan a written recipe</h2>
@@ -105,6 +127,7 @@
             <button id="generateRecipeButton" class="primary" type="submit">Generate Recipe</button>
           </form>
         </section>
+        </section>
         <p class="image-upload-note">For any option, review and save the recipe in the dialog, then select Save on this page to keep your changes.</p>
         <section class="panel" hidden>
           <div class="section-heading">
@@ -131,15 +154,6 @@
       </section>
     </main>
 
-    <dialog id="shareStoreDialog" aria-labelledby="shareStoreTitle">
-      <form method="dialog">
-        <h2 id="shareStoreTitle">Share your album</h2>
-        <p>Share this number only with people you trust. Anyone with access to the app who knows the number can join and update your shared recipes.</p>
-        <label>Album number<input id="shareStoreNumber" type="text" readonly /></label>
-        <p>Ask them to sign in, select Join, and enter this number.</p>
-        <div class="dialog-actions"><button type="submit">Close</button></div>
-      </form>
-    </dialog>
 
     <dialog id="drinkPicker" class="drink-picker-dialog" aria-labelledby="drinkPickerTitle">
       <section class="drink-picker">
@@ -197,7 +211,7 @@
       </form>
     </dialog>
 
-    <script src="/store-sharing.js?v=separate-api-1"></script>
-    <script src="./christmas.js?v=separate-api-1"></script>
+    <script src="/store-invites.js?v=share-panel-5"></script>
+    <script src="./christmas.js?v=share-panel-7"></script>
   </body>
 </html>

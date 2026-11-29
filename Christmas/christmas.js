@@ -73,7 +73,7 @@ $('#storeInfo').addEventListener('input', (event) => {
   store[field] = input.value;
   if (field === 'name') {
     const activeStoreOption = $('#storeSwitcher').selectedOptions[0];
-    if (activeStoreOption) activeStoreOption.textContent = input.value;
+    if (activeStoreOption) activeStoreOption.textContent = input.value + (activeStoreOption.dataset.roleLabel ? ` (${activeStoreOption.dataset.roleLabel})` : '');
     const albumName = input.value.trim() || 'Album';
     $('#albumSummary').textContent = albumName;
     document.title = `${albumName} | My Recipes`;
@@ -94,7 +94,7 @@ $('#addDrinkButton').addEventListener('click', () => openDrinkDialog());
 $('#addFlavorButton').addEventListener('click', addFlavor);
 $('#saveButton').addEventListener('click', saveData);
 $('#downloadButton').addEventListener('click', downloadData);
-const storeSharing = initStoreSharing({ storeApi, getSourceMode: () => state.sourceMode, setStatus });
+const storeInvites = initStoreInvites({ storeApi, setStatus, onAccepted: loadStoreSwitcher });
 $('#pickOneButton').addEventListener('click', openDrinkPicker);
 $('#closePickerButton').addEventListener('click', () => drinkPicker.close());
 pickButton.addEventListener('click', pickOneRecipe);
@@ -230,7 +230,6 @@ $('#flavorForm').addEventListener('submit', saveFlavor);
 loadData();
 
 async function loadData() {
-  storeSharing.hide();
   state.categoryId = '';
   const requestId = ++loadRequestId;
   const sourceMode = isLocalDevelopment
@@ -262,6 +261,7 @@ async function loadData() {
       response = await fetch(apiEndpoint);
     }
     if (requestId !== loadRequestId) return;
+    if (sourceMode === 'api') state.revision = response.headers.get('ETag');
 
     if (!response.ok) {
       const details = (await response.text()).trim().slice(0, 300);
@@ -304,41 +304,35 @@ async function loadData() {
     $('#editor').classList.add('hidden');
   }
 }
-$('#joinStoreButton').addEventListener('click', async () => {
-  const storeId = prompt('Enter the store ID to join:');
-  if (!storeId) return;
-
-  storeSharing.hide();
-  try {
-    const res = await fetch(`${storeApi}/join-store`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ storeId: Number(storeId) }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-    setStatus('Joined store ' + storeId + ' — reloading…');
-    await loadData();
-  } catch (error) {
-    console.error('Failed to join store:', error);
-    setStatus('Join failed: ' + error.message, true);
-    await loadStoreSwitcher();
-  }
-});
-
 // ── Store switcher dropdown ──
+let activeStoreRole = null;
+
+// Viewers see the store read-only: write controls are hidden, but search, filter, and Shop still work.
+// Editors can't change the store name. The Worker enforces both.
+function applyStoreRole() {
+  $('#editor').classList.toggle('viewer-readonly', activeStoreRole === 'viewer');
+  $('#editor').classList.toggle('editor-no-categories', activeStoreRole === 'editor');
+  const nameLocked = Boolean(activeStoreRole) && activeStoreRole !== 'owner';
+  $('#storeInfo [data-field="name"]').disabled = nameLocked;
+  $('#storeNameOwnerNote').hidden = !nameLocked;
+  if (activeStoreRole === 'viewer') setStatus('You can view this store but cannot change it.');
+}
+
 async function loadStoreSwitcher() {
-  const generation = storeSharing.beginUpdate();
   try {
     const res = await fetch(`${storeApi}/my-stores`, { cache: 'no-store' });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `Store list request failed (HTTP ${res.status}).`);
     if (!Array.isArray(data.stores)) throw new Error('The store list response has an invalid format.');
     const select = $('#storeSwitcher');
-    select.innerHTML = data.stores.map(s =>
-      `<option value="${escapeHtml(s.storeId)}" ${s.active ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
-    ).join('');
-    storeSharing.update(data.stores, generation);
+    const roleLabels = { owner: 'Owner', editor: 'Editor', viewer: 'Viewer' };
+    select.innerHTML = data.stores.map(s => {
+      const roleLabel = roleLabels[s.role] ?? '';
+      return `<option value="${escapeHtml(s.storeId)}" data-role-label="${escapeHtml(roleLabel)}" ${s.active ? 'selected' : ''}>${escapeHtml(s.name)}${roleLabel ? ` (${roleLabel})` : ''}</option>`;
+    }).join('');
+    activeStoreRole = data.stores.find(s => s.active)?.role ?? null;
+    applyStoreRole();
+    storeInvites.update(data.stores);
   } catch (error) {
     console.error('Failed to load store list:', error);
     setStatus(`Data loaded, but stores could not be listed: ${error.message}`, true);
@@ -347,7 +341,7 @@ async function loadStoreSwitcher() {
 
 $('#storeSwitcher').addEventListener('change', async (event) => {
   const storeId = Number(event.target.value);
-  storeSharing.hide();
+  storeInvites.hide();
   try {
     const res = await fetch(`${storeApi}/switch-store`, {
       method: 'POST',
@@ -906,8 +900,17 @@ async function saveData() {
     const response = await fetch(apiEndpoint, {
       method: 'POST',
       body: JSON.stringify(state.data),
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(state.revision ? { 'If-Match': state.revision } : {}),
+      },
     });
+    if (response.status === 409) {
+      throw new Error('These recipes changed in another window. Reload to get the latest version, then make your change again. Your edits stay on screen until you reload.');
+    }
+    if (response.status === 428) {
+      throw new Error('Reload the page to get the latest version, then save again.');
+    }
     if (!response.ok) {
       const details = (await response.text()).trim().slice(0, 300);
       throw new Error(
@@ -915,6 +918,7 @@ async function saveData() {
         + (details ? ` Server response: ${details}` : ''),
       );
     }
+    state.revision = response.headers.get('ETag') ?? state.revision;
     setStatus('Saved all changes to the API.');
   } catch (error) {
     console.error('Failed to save API data:', error);

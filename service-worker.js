@@ -130,7 +130,9 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/mynutrition/") ||
     url.pathname.startsWith("/mynutritionadmin") ||
     url.pathname === "/store-management" ||
-    url.pathname.startsWith("/store-management/")
+    url.pathname.startsWith("/store-management/") ||
+    url.pathname === "/recipe-builder-store-management" ||
+    url.pathname.startsWith("/recipe-builder-store-management/")
   ) {
     return;
   }
