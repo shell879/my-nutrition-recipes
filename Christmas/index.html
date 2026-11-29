@@ -43,9 +43,6 @@
       <section id="editor" class="hidden">
         <details class="panel category-panel album-panel">
           <summary id="albumSummary">Album</summary>
-          <div class="album-actions">
-            <button id="shareStoreButton" type="button" hidden>Share Number</button>
-          </div>
           <div id="storeInfo" class="store-info">
             <label>Change Name<input type="text" data-field="name" /></label>
           </div>
@@ -140,15 +137,6 @@
       </section>
     </main>
 
-    <dialog id="shareStoreDialog" aria-labelledby="shareStoreTitle">
-      <form method="dialog">
-        <h2 id="shareStoreTitle">Share your album</h2>
-        <p>Share this number only with people you trust. Anyone with access to the app who knows the number can join and update your shared recipes.</p>
-        <label>Album number<input id="shareStoreNumber" type="text" readonly /></label>
-        <p>Ask them to sign in, select Join, and enter this number.</p>
-        <div class="dialog-actions"><button type="submit">Close</button></div>
-      </form>
-    </dialog>
 
     <dialog id="drinkPicker" class="drink-picker-dialog" aria-labelledby="drinkPickerTitle">
       <section class="drink-picker">
@@ -206,7 +194,6 @@
       </form>
     </dialog>
 
-    <script src="/store-sharing.js?v=separate-api-1"></script>
     <script src="/store-invites.js?v=invites-1"></script>
     <script src="./christmas.js?v=invites-1"></script>
   </body>

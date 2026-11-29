@@ -57,7 +57,7 @@
 /* Viewers: hide every control that adds, edits, or deletes. The Worker also blocks saves. */
 #editor.viewer-readonly :is(
   #addDrinkButton, #saveButton, #addCategoryButton, #addFlavorButton,
-  #shareStoreButton, .image-upload, .image-upload-note,
+  .image-upload, .image-upload-note,
   .recipe-from-name, details:has(> #storeColors),
   [data-action="edit-drink"], [data-action="delete-drink"],
   [data-action="edit-category"], [data-action="delete-category"],

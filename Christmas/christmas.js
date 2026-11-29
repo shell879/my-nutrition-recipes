@@ -94,7 +94,6 @@ $('#addDrinkButton').addEventListener('click', () => openDrinkDialog());
 $('#addFlavorButton').addEventListener('click', addFlavor);
 $('#saveButton').addEventListener('click', saveData);
 $('#downloadButton').addEventListener('click', downloadData);
-const storeSharing = initStoreSharing({ storeApi, getSourceMode: () => state.sourceMode, setStatus });
 const storeInvites = initStoreInvites({ storeApi, setStatus, onAccepted: loadStoreSwitcher });
 $('#pickOneButton').addEventListener('click', openDrinkPicker);
 $('#closePickerButton').addEventListener('click', () => drinkPicker.close());
@@ -231,7 +230,6 @@ $('#flavorForm').addEventListener('submit', saveFlavor);
 loadData();
 
 async function loadData() {
-  storeSharing.hide();
   state.categoryId = '';
   const requestId = ++loadRequestId;
   const sourceMode = isLocalDevelopment
@@ -317,7 +315,6 @@ function applyStoreRole() {
 }
 
 async function loadStoreSwitcher() {
-  const generation = storeSharing.beginUpdate();
   try {
     const res = await fetch(`${storeApi}/my-stores`, { cache: 'no-store' });
     const data = await res.json();
@@ -331,7 +328,6 @@ async function loadStoreSwitcher() {
     }).join('');
     activeStoreRole = data.stores.find(s => s.active)?.role ?? null;
     applyStoreRole();
-    storeSharing.update(data.stores, generation);
     storeInvites.update(data.stores);
   } catch (error) {
     console.error('Failed to load store list:', error);
@@ -341,7 +337,6 @@ async function loadStoreSwitcher() {
 
 $('#storeSwitcher').addEventListener('change', async (event) => {
   const storeId = Number(event.target.value);
-  storeSharing.hide();
   storeInvites.hide();
   try {
     const res = await fetch(`${storeApi}/switch-store`, {
