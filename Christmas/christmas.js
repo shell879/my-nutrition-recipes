@@ -73,7 +73,7 @@ $('#storeInfo').addEventListener('input', (event) => {
   store[field] = input.value;
   if (field === 'name') {
     const activeStoreOption = $('#storeSwitcher').selectedOptions[0];
-    if (activeStoreOption) activeStoreOption.textContent = input.value;
+    if (activeStoreOption) activeStoreOption.textContent = input.value + (activeStoreOption.dataset.roleLabel ? ` (${activeStoreOption.dataset.roleLabel})` : '');
     const albumName = input.value.trim() || 'Album';
     $('#albumSummary').textContent = albumName;
     document.title = `${albumName} | My Recipes`;
@@ -335,9 +335,11 @@ async function loadStoreSwitcher() {
     if (!res.ok) throw new Error(data.error || `Store list request failed (HTTP ${res.status}).`);
     if (!Array.isArray(data.stores)) throw new Error('The store list response has an invalid format.');
     const select = $('#storeSwitcher');
-    select.innerHTML = data.stores.map(s =>
-      `<option value="${escapeHtml(s.storeId)}" ${s.active ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
-    ).join('');
+    const roleLabels = { owner: 'Owner', editor: 'Editor', viewer: 'Viewer' };
+    select.innerHTML = data.stores.map(s => {
+      const roleLabel = roleLabels[s.role] ?? '';
+      return `<option value="${escapeHtml(s.storeId)}" data-role-label="${escapeHtml(roleLabel)}" ${s.active ? 'selected' : ''}>${escapeHtml(s.name)}${roleLabel ? ` (${roleLabel})` : ''}</option>`;
+    }).join('');
     storeSharing.update(data.stores, generation);
   } catch (error) {
     console.error('Failed to load store list:', error);
