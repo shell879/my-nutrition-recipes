@@ -327,14 +327,14 @@
   background-image: url("../orangecake.jpg");
 }
 
-.christmas-admin .category-panel summary {
+.christmas-admin .category-panel > summary {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.2rem;
   font-weight: 700;
   cursor: pointer;
 }
 
-.christmas-admin .category-panel[open] summary {
+.christmas-admin .category-panel[open] > summary {
   margin-bottom: 0.8rem;
 }
 
