@@ -261,6 +261,7 @@ async function loadData() {
       response = await fetch(apiEndpoint);
     }
     if (requestId !== loadRequestId) return;
+    if (sourceMode === 'api') state.revision = response.headers.get('ETag');
 
     if (!response.ok) {
       const details = (await response.text()).trim().slice(0, 300);
@@ -896,8 +897,17 @@ async function saveData() {
     const response = await fetch(apiEndpoint, {
       method: 'POST',
       body: JSON.stringify(state.data),
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(state.revision ? { 'If-Match': state.revision } : {}),
+      },
     });
+    if (response.status === 409) {
+      throw new Error('These recipes changed in another window. Reload to get the latest version, then make your change again. Your edits stay on screen until you reload.');
+    }
+    if (response.status === 428) {
+      throw new Error('Reload the page to get the latest version, then save again.');
+    }
     if (!response.ok) {
       const details = (await response.text()).trim().slice(0, 300);
       throw new Error(
@@ -905,6 +915,7 @@ async function saveData() {
         + (details ? ` Server response: ${details}` : ''),
       );
     }
+    state.revision = response.headers.get('ETag') ?? state.revision;
     setStatus('Saved all changes to the API.');
   } catch (error) {
     console.error('Failed to save API data:', error);
