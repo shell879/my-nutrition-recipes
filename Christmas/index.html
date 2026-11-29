@@ -49,16 +49,16 @@
           <div id="storeInfo" class="store-info">
             <label>Change Name<input type="text" data-field="name" /></label>
           </div>
-          <section id="inviteSection" class="invite-section" hidden>
-            <h3>Invite viewers</h3>
+          <details id="inviteSection" class="invite-section" hidden>
+            <summary>Invites</summary>
             <form id="inviteForm" hidden>
-              <label>Email <input id="inviteEmail" type="email" required autocomplete="off" /></label>
+              <label>Invite a viewer by email <input id="inviteEmail" type="email" required autocomplete="off" /></label>
               <button type="submit">Send invite</button>
             </form>
             <ul id="ownerInviteList" class="invite-list"></ul>
             <h3 id="myInvitesTitle" hidden>Invites for you</h3>
             <ul id="myInviteList" class="invite-list"></ul>
-          </section>
+          </details>
           <details class="panel category-panel">
             <summary>Screen colors</summary>
             <div id="storeColors" class="store-colors">
