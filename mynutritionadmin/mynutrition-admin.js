@@ -8,7 +8,7 @@ const apiBase = isLocalDevelopment
 const storeApi = `${apiBase}/api/mynutrition/admin`;
 
 function storeRecordUrl(storeId) {
-  return `${apiBase}/api/mynutrition/stores/${storeId}`;
+  return `${storeApi}/stores/${storeId}`;
 }
 
 function storeSaveUrl(storeId) {
