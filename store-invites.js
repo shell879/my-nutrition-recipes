@@ -20,6 +20,7 @@ function initStoreInvites({ storeApi, setStatus, onAccepted }) {
     generation += 1;
     ownedStoreId = null;
     section.hidden = true;
+    section.classList.remove('has-pending');
     form.hidden = true;
     emailInput.value = '';
     ownerList.replaceChildren();
@@ -62,6 +63,7 @@ function initStoreInvites({ storeApi, setStatus, onAccepted }) {
   }
 
   function renderPendingForMe(invites) {
+    section.classList.toggle('has-pending', invites.length > 0);
     myTitle.hidden = invites.length === 0;
     myList.replaceChildren(...invites.map((invite) => row(
       `${invite.storeName} (#${invite.storeId}, viewer) — invited by ${invite.invitedBy}, expires ${new Date(invite.expiresAt).toLocaleDateString()}`,

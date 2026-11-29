@@ -338,6 +338,12 @@
   margin-bottom: 0.8rem;
 }
 
+.christmas-admin .invite-section.has-pending > summary {
+  background: #fff3b0;
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+}
+
 .christmas-admin #drinkList {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 1rem;
