@@ -34,9 +34,10 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 0.5rem 0.6rem;
-  border: 2px solid #3f4a59;
+  border: 2px solid #7d6d72;
   border-radius: 6px;
-  background: #ffffff;
+  background: #2e2629;
+  color: #f7ebe8;
   font: inherit;
 }
 
