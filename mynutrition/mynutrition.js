@@ -45,6 +45,14 @@ const clearSearchButton = document.getElementById('clearSearchButton');
 const storeName = document.getElementById('storeName');
 const storeSwitcher = document.getElementById('storeSwitcher');
 const joinStoreButton = document.getElementById('joinStoreButton');
+const joinStoreDialog = document.getElementById('joinStoreDialog');
+const joinStoreForm = document.getElementById('joinStoreForm');
+const joinStoreName = document.getElementById('joinStoreName');
+const joinStoreOwnerEmail = document.getElementById('joinStoreOwnerEmail');
+const joinStoreNote = document.getElementById('joinStoreNote');
+const joinStoreError = document.getElementById('joinStoreError');
+const cancelJoinStoreButton = document.getElementById('cancelJoinStoreButton');
+const submitJoinStoreButton = document.getElementById('submitJoinStoreButton');
 const loadStatus = document.getElementById('loadStatus');
 const drinkPicker = document.getElementById('drinkPicker');
 const openPickerButton = document.getElementById('openPickerButton');
@@ -171,29 +179,48 @@ async function loadStoreSwitcher() {
   }
 }
 
-joinStoreButton.addEventListener('click', async () => {
-  const storeName = prompt('Enter the name of the store you want to join:');
-  if (storeName == null || !storeName.trim()) return;
-  const ownerEmail = prompt('Optional: enter the store owner\'s email, or leave blank:') ?? '';
-  const note = prompt('Optional: add a note for the administrator:') ?? '';
+joinStoreButton.addEventListener('click', () => {
+  joinStoreForm.reset();
+  joinStoreError.hidden = true;
+  joinStoreDialog.showModal();
+  joinStoreName.focus();
+});
 
-  joinStoreButton.disabled = true;
+cancelJoinStoreButton.addEventListener('click', () => joinStoreDialog.close());
+
+joinStoreForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const storeName = joinStoreName.value.trim();
+  if (!storeName) {
+    joinStoreError.textContent = 'Enter the name of the store you want to join.';
+    joinStoreError.hidden = false;
+    return;
+  }
+
+  submitJoinStoreButton.disabled = true;
+  joinStoreError.hidden = true;
   try {
     const response = await fetch(`${API_BASE}/api/mynutrition/join-requests`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ storeName: storeName.trim(), ownerEmail: ownerEmail.trim(), note: note.trim() }),
+      body: JSON.stringify({
+        storeName,
+        ownerEmail: joinStoreOwnerEmail.value.trim(),
+        note: joinStoreNote.value.trim(),
+      }),
     });
     const data = await response.json();
     if (!response.ok) {
       throw new Error(data.error || `Join request failed (HTTP ${response.status}).`);
     }
+    joinStoreDialog.close();
     setStatus(data.message || 'Request sent. An administrator will review it.');
   } catch (error) {
     console.error('Failed to send join request:', error);
-    setStatus(`Could not send join request: ${error.message}`, true);
+    joinStoreError.textContent = `Could not send join request: ${error.message}`;
+    joinStoreError.hidden = false;
   } finally {
-    joinStoreButton.disabled = false;
+    submitJoinStoreButton.disabled = false;
   }
 });
 

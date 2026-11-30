@@ -30,6 +30,62 @@
   opacity: 0.65;
 }
 
+.join-store-dialog .join-store-form {
+  display: grid;
+  gap: 0.9rem;
+  padding: clamp(1.5rem, 6vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--card-ink);
+  box-shadow: 0 16px 36px var(--shadow);
+}
+
+.join-store-form h2,
+.join-store-intro {
+  margin: 0;
+}
+
+.join-store-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+
+.join-store-form input,
+.join-store-form textarea {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  font: inherit;
+}
+
+.join-store-error {
+  margin: 0;
+  color: #9b1c1c;
+  font-weight: 700;
+}
+
+.join-store-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.join-store-actions button {
+  padding: 0.6rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.join-store-actions button[type="submit"]:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .flavor-filter > summary {
   display: flex;
   align-items: center;

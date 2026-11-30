@@ -9,7 +9,7 @@ for (const [directory, script] of [['Christmas', 'christmas.js'], ['recipe-build
   const html = fs.readFileSync(path.join(root, directory, 'index.html'), 'utf8');
   assert.match(html, /id="categoryFilterWrap"[^>]*hidden/);
   assert.match(html, /<label for="categoryFilter">Category<\/label>/);
-  assert.match(source, /async function loadData\(\) \{(?:\s*storeSharing\.hide\(\);)?\s*state\.categoryId = '';/);
+  assert.match(source, /async function loadData\(\) \{\s*state\.categoryId = '';/);
 
   const nodes = new Map();
   function node(selector) {
