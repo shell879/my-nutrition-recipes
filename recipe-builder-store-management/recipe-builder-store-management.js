@@ -182,6 +182,33 @@ function memberList(store, members, emptyText) {
   return list;
 }
 
+function renderDeleteStore(store) {
+  const danger = document.createElement('div');
+  danger.className = 'store-card-danger';
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.textContent = 'Delete store';
+  remove.addEventListener('click', async () => {
+    const people = store.members.length;
+    if (!confirm(`Permanently delete "${store.name}" (#${store.storeId})?\n\n${people} ${people === 1 ? 'person' : 'people'} will lose access to it. Pending invites are cancelled. There is no automatic backup. This cannot be undone.`)) return;
+    remove.disabled = true;
+    try {
+      await api('delete-store', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ storeId: store.storeId }),
+      });
+      setStatus(`Deleted "${store.name}" (#${store.storeId}).`);
+      await loadStores();
+    } catch (error) {
+      setStatus(error.message, true);
+      remove.disabled = false;
+    }
+  });
+  danger.append(remove);
+  return danger;
+}
+
 function renderStore(store) {
   const card = document.createElement('article');
   card.className = 'store-card rb-store-card';
@@ -196,6 +223,7 @@ function renderStore(store) {
   );
   const invites = renderPendingInvites(store);
   if (invites) card.append(invites);
+  card.append(renderDeleteStore(store));
   return card;
 }
 
