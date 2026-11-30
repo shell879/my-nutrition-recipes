@@ -12,9 +12,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.3rem 0.45rem;
-  border-radius: 0.4rem;
-  color: #213854;
-  background: #fff;
+  color: inherit;
 }
 .site-nav-home img { display: block; width: 5rem; height: auto; }

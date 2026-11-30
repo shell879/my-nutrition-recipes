@@ -1,6 +1,6 @@
 {
   "stores": [
-    { "id": 1, "name": "MyNutrition Demo", "active": true, "flavorProfiles": ["Apple", "Berry", "Coconut", "Coffee", "Latte", "Lemon", "Mango", "Orange", "Peach", "Pineapple"] }
+    { "id": 1, "name": "MyNutrition Demo", "active": true, "backgroundColor": "#e9eef5", "textColor": "#1d2a3a", "cardBackgroundColor": "#ffffff", "cardTextColor": "#1d2a3a", "buttonColor": "#2c4a7a", "buttonTextColor": "#ffffff", "flavorProfiles": ["Apple", "Berry", "Coconut", "Coffee", "Latte", "Lemon", "Mango", "Orange", "Peach", "Pineapple"] }
   ],
   "categories": [
     { "id": 1, "storeId": 1, "name": "Fruit Coolers", "displayOrder": 1, "active": true },
