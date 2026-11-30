@@ -1,0 +1,28 @@
+@media (min-width: 720px) {
+  #access-request-form,
+  #store-request-form {
+    display: grid;
+    grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.6rem 1rem;
+    max-width: 42rem;
+  }
+
+  #access-request-form label,
+  #store-request-form label {
+    text-align: right;
+  }
+
+  #access-request-form input,
+  #store-request-form input,
+  #store-request-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #access-request-form button,
+  #store-request-form button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

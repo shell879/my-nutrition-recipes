@@ -44,7 +44,6 @@
           <summary id="albumSummary">Store</summary>
           <div class="album-actions">
             <button id="joinStoreButton" type="button">Join</button>
-            <button id="shareStoreButton" type="button" hidden>Share Number</button>
           </div>
           <div id="storeInfo" class="store-info">
             <label>Change Name<input type="text" data-field="name" /></label>
@@ -91,13 +90,18 @@
       </section>
     </main>
 
-    <dialog id="shareStoreDialog" aria-labelledby="shareStoreTitle">
-      <form method="dialog">
-        <h2 id="shareStoreTitle">Share your store</h2>
-        <p>Share this number only with people you trust. Anyone with access to the app who knows the number can join and update your shared recipes.</p>
-        <label>Store number<input id="shareStoreNumber" type="text" readonly /></label>
-        <p>Ask them to sign in, select Join, and enter this number.</p>
-        <div class="dialog-actions"><button type="submit">Close</button></div>
+    <dialog id="joinStoreDialog" aria-labelledby="joinStoreTitle">
+      <form id="joinStoreForm">
+        <h2 id="joinStoreTitle">Join a store</h2>
+        <p>Send a request to an administrator. Access is not granted automatically.</p>
+        <label>Store name<input id="joinStoreName" type="text" required autocomplete="off" /></label>
+        <label>Owner's email (optional)<input id="joinStoreOwnerEmail" type="email" autocomplete="off" /></label>
+        <label>Note for the administrator (optional)<textarea id="joinStoreNote" rows="3"></textarea></label>
+        <p id="joinStoreError" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="cancelJoinStoreButton" type="button">Cancel</button>
+          <button id="submitJoinStoreButton" type="submit">Send request</button>
+        </div>
       </form>
     </dialog>
 
@@ -142,7 +146,6 @@
       </form>
     </dialog>
 
-    <script src="/store-sharing.js?v=separate-api-1"></script>
-    <script src="./mynutrition-admin.js?v=separate-api-3"></script>
+    <script src="./mynutrition-admin.js?v=join-form-2"></script>
   </body>
 </html>

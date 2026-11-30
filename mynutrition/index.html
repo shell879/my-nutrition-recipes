@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/styles.css" />
-    <link rel="stylesheet" href="/mynutrition/mynutrition.css?v=slideshow-3" />
+    <link rel="stylesheet" href="/mynutrition/mynutrition.css?v=join-form-1" />
     <link rel="stylesheet" href="/navigation.css?v=1" />
     <link rel="manifest" href="/manifest.json">
     <script>navigator.serviceWorker.register('/service-worker.js')</script>
@@ -64,6 +64,21 @@
       </section>
     </dialog>
 
-    <script src="/mynutrition/mynutrition.js?v=separate-api-1"></script>
+    <dialog id="joinStoreDialog" class="drink-picker-dialog join-store-dialog" aria-labelledby="joinStoreTitle">
+      <form id="joinStoreForm" class="join-store-form">
+        <h2 id="joinStoreTitle">Join a store</h2>
+        <p class="join-store-intro">Send a request to an administrator. Access is not granted automatically.</p>
+        <label>Store name <input id="joinStoreName" type="text" required autocomplete="off" /></label>
+        <label>Owner's email (optional) <input id="joinStoreOwnerEmail" type="email" autocomplete="off" /></label>
+        <label>Note for the administrator (optional) <textarea id="joinStoreNote" rows="3"></textarea></label>
+        <p id="joinStoreError" class="join-store-error" role="alert" hidden></p>
+        <div class="join-store-actions">
+          <button id="cancelJoinStoreButton" type="button">Cancel</button>
+          <button id="submitJoinStoreButton" type="submit">Send request</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/mynutrition/mynutrition.js?v=join-form-1"></script>
   </body>
 </html>

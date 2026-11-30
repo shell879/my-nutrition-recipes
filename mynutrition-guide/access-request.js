@@ -15,7 +15,10 @@ accessRequestForm.addEventListener('submit', async (event) => {
     const response = await fetch(`${accessRequestApiBase}/api/data/access-requests`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: document.getElementById('request-email').value.trim() }),
+      body: JSON.stringify({
+        storeName: document.getElementById('request-store-name').value.trim(),
+        email: document.getElementById('request-email').value.trim(),
+      }),
     });
     if (!(response.headers.get('Content-Type') || '').toLowerCase().includes('application/json')) {
       throw new Error('The request service returned an unexpected response.');

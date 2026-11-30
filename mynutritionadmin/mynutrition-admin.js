@@ -109,7 +109,6 @@ $('#addDrinkButton').addEventListener('click', () => openDrinkDialog());
 $('#addFlavorButton').addEventListener('click', addFlavor);
 $('#saveButton').addEventListener('click', saveData);
 $('#downloadButton').addEventListener('click', downloadData);
-const storeSharing = initStoreSharing({ storeApi, getSourceMode: () => state.sourceMode, setStatus });
 $('#addIngredientButton').addEventListener('click', () => addIngredientRow());
 $('#searchInput').addEventListener('input', (event) => {
   state.query = event.target.value.trim().toLocaleLowerCase();
@@ -131,7 +130,6 @@ $('#flavorForm').addEventListener('submit', saveFlavor);
 loadData();
 
 async function loadData() {
-  storeSharing.hide();
   const requestId = ++loadRequestId;
   const sourceMode = isLocalDevelopment
     ? $('input[name="sourceMode"]:checked').value
@@ -196,38 +194,56 @@ async function loadData() {
     $('#editor').classList.add('hidden');
   }
 }
-$('#joinStoreButton').addEventListener('click', async (event) => {
-  const storeName = prompt('Enter the name of the store you want to join:');
-  if (storeName == null || !storeName.trim()) return;
-  const ownerEmail = prompt('Optional: enter the store owner\'s email, or leave blank:') ?? '';
-  const note = prompt('Optional: add a note for the administrator:') ?? '';
+$('#joinStoreButton').addEventListener('click', () => {
+  $('#joinStoreForm').reset();
+  $('#joinStoreError').hidden = true;
+  $('#joinStoreDialog').showModal();
+  $('#joinStoreName').focus();
+});
 
-  const button = event.currentTarget;
-  storeSharing.hide();
-  button.disabled = true;
+$('#cancelJoinStoreButton').addEventListener('click', () => $('#joinStoreDialog').close());
+
+$('#joinStoreForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const storeName = $('#joinStoreName').value.trim();
+  const errorBox = $('#joinStoreError');
+  const submitButton = $('#submitJoinStoreButton');
+  if (!storeName) {
+    errorBox.textContent = 'Enter the name of the store you want to join.';
+    errorBox.hidden = false;
+    return;
+  }
+
+  submitButton.disabled = true;
+  errorBox.hidden = true;
   try {
     const response = await fetch(`${apiBase}/api/mynutrition/join-requests`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ storeName: storeName.trim(), ownerEmail: ownerEmail.trim(), note: note.trim() }),
+      body: JSON.stringify({
+        storeName,
+        ownerEmail: $('#joinStoreOwnerEmail').value.trim(),
+        note: $('#joinStoreNote').value.trim(),
+      }),
     });
     const data = await response.json();
     if (!response.ok) {
       throw new Error(data.error || `Join request failed (HTTP ${response.status}).`);
     }
+    $('#joinStoreDialog').close();
     setStatus(data.message || 'Request sent. An administrator will review it.');
   } catch (error) {
     console.error('Failed to send join request:', error);
-    setStatus(`Could not send join request: ${error.message}`, true);
+    errorBox.textContent = `Could not send join request: ${error.message}`;
+    errorBox.hidden = false;
   } finally {
-    button.disabled = false;
+    submitButton.disabled = false;
   }
 });
 
 // ── Store switcher dropdown ──
 async function loadStoreSwitcher() {
   const select = $('#storeSwitcher');
-  const generation = storeSharing.beginUpdate();
   try {
     const response = await fetch(`${storeApi}/my-stores`, { cache: 'no-store' });
     const data = await response.json();
@@ -242,7 +258,6 @@ async function loadStoreSwitcher() {
       `<option value="${escapeHtml(store.storeId)}" ${store.active ? 'selected' : ''}>${escapeHtml(store.name)}${store.role ? ` (${store.role === 'editor' ? 'Editor' : 'Viewer'})` : ''}</option>`
     ).join('');
     select.disabled = data.stores.length < 2;
-    storeSharing.update(data.stores, generation);
   } catch (error) {
     console.error('Failed to load store list:', error);
     select.disabled = false;
@@ -255,7 +270,6 @@ $('#storeSwitcher').addEventListener('change', async (event) => {
   if (!Number.isSafeInteger(storeId) || storeId <= 0) return;
 
   const select = event.currentTarget;
-  storeSharing.hide();
   select.disabled = true;
   try {
     const response = await fetch(`${storeApi}/switch-store`, {
