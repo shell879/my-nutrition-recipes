@@ -97,6 +97,7 @@ async function loadData() {
     if (state.storeId == null) throw new Error('The demo has no store.');
     $('#editor').classList.remove('hidden');
     render();
+    renderStoreSwitcher();
     setStatus('Fictional demo data. Save changes in this browser only.');
   } catch (error) {
     if (requestId !== loadRequestId) return;
@@ -152,6 +153,20 @@ function storeFlavorProfiles() {
   if (!Array.isArray(store.flavorProfiles)) store.flavorProfiles = [...defaultFlavorProfiles];
   return store.flavorProfiles;
 }
+
+function renderStoreSwitcher() {
+  const stores = state.data.stores;
+  $('#demoStoreSwitcher').innerHTML = stores
+    .map((store) => `<option value="${escapeHtml(String(store.id))}">${escapeHtml(store.name)}</option>`)
+    .join('');
+  $('#demoStoreSwitcher').value = String(state.storeId);
+  $('#demoStoreSwitcher').disabled = stores.length < 2;
+}
+
+$('#demoStoreSwitcher').addEventListener('change', (event) => {
+  state.storeId = Number(event.target.value);
+  render();
+});
 
 function render() {
   const stores = state.data.stores;

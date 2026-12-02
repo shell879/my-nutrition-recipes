@@ -7,7 +7,7 @@
     <title>Shop Ingredients | Shell Designz</title>
     <meta name="description" content="Review a shopping list and explore saved ingredient product links." />
     <link rel="stylesheet" href="/recipe-builder/recipe-builder.css?v=brand-4" />
-    <link rel="stylesheet" href="/shop/shop.css?v=13" />
+    <link rel="stylesheet" href="/shop/shop.css?v=17" />
   </head>
   <body>
     <header class="site-header">
@@ -21,10 +21,6 @@
           <h1>Good recipes start here.</h1>
           <p class="shop-lead">Shop ingredients &amp; kitchen picks</p>
           <p>Explore our growing collection, or review product suggestions for ingredients from your recipe.</p>
-          <div class="shop-jump-links">
-            <a class="shop-primary-link" href="#curated-products-heading">Browse product picks</a>
-            <a class="shop-secondary-link" href="#ingredients-heading">Your recipe ingredients</a>
-          </div>
           <p class="search-note">Amazon links on this page are affiliate links. If you buy through one, I may earn a commission at no extra cost to you.</p>
         </div>
         <img class="shop-hero-image" src="/images/preview-recipe-ai.jpg" alt="" width="1200" height="675" />
@@ -35,12 +31,13 @@
           <h2 id="ingredients-heading">Your ingredients</h2>
           <p id="status" role="status" aria-live="polite"></p>
           <p>Ingredients from your recipe appear below. Recipe instructions aren't included.</p>
-          <p>Click a linked ingredient to view its suggested product. Suggestions may differ from your recipe, so check before buying. If there are multiple matches, open Amazon product picks and choose a category. Links don't add items to a cart.</p>
+          <p>Click a linked ingredient to view its suggested product. Suggestions may differ from your recipe, so check before buying. If there are multiple matches, open Amazon product picks and choose a category. Use Add to Amazon cart to add every single-match product at once; ingredients without a match are skipped.</p>
           <div class="retailer-field">
             <label for="retailer">Retailer</label>
             <select id="retailer">
               <option value="amazon">Amazon</option>
             </select>
+            <a id="addAllLink" class="add-all-button" hidden target="_blank" rel="sponsored noopener"></a>
           </div>
           <div id="shoppingList" class="shopping-list"></div>
         </section>
@@ -59,7 +56,7 @@
       <p>As an Amazon Associate I earn from qualifying purchases.</p>
       <a href="/">Back to Shell Designz</a>
     </footer>
-    <script src="/shop/shop.js?v=11"></script>
+    <script src="/shop/shop.js?v=12"></script>
     <script src="/shop/products.js?v=9"></script>
   </body>
 </html>

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MyNutrition Store Management</title>
-    <link rel="stylesheet" href="./store-management.css?v=store-cards-2">
+    <link rel="stylesheet" href="./store-management.css?v=store-cards-8">
   </head>
   <body>
     <header class="site-header">
@@ -17,25 +17,23 @@
         <p class="notice">Changes affect real stores. Ask affected users to stop making changes until you are finished.</p>
       </div>
       <section>
-        <h2>MyNutrition access requests</h2>
-        <p>Anyone can send this from the MyNutrition guide to ask for access. It only lists the email and store name. It does not grant access; contact the requester, then remove the request when finished.</p>
-        <p id="access-requests-status" role="status" aria-live="polite">Loading access requests...</p>
-        <ul id="access-requests"></ul>
-        <button id="refresh-access-requests" type="button">Refresh requests</button>
-      </section>
-      <section>
-        <h2>MyNutrition join requests</h2>
-        <p>Signed-in users send this to join a store that already exists. Pick the store and role, then approve or deny it. Approving gives the person that role; denying does not email them.</p>
-        <p id="join-requests-status" role="status" aria-live="polite">Loading join requests...</p>
-        <ul id="join-requests"></ul>
-        <button id="refresh-join-requests" type="button">Refresh join requests</button>
-      </section>
-      <section>
-        <h2>MyNutrition store requests</h2>
-        <p>Anyone can send this from the MyNutrition guide to ask for a new store. Contact the requester by email or phone, then remove the request when finished. It never creates a store; use Add a store below when you are ready.</p>
-        <p id="store-requests-status" role="status" aria-live="polite">Loading store requests...</p>
-        <ul id="store-requests"></ul>
-        <button id="refresh-store-requests" type="button">Refresh store requests</button>
+        <h2>MyNutrition access and join requests</h2>
+        <div class="request-columns">
+          <div>
+            <h3>Access requests</h3>
+            <p>Anyone can send this from the MyNutrition guide to ask for access. It only lists the email and store name. It does not grant access; contact the requester, then remove the request when finished.</p>
+            <p id="access-requests-status" role="status" aria-live="polite">Loading access requests...</p>
+            <ul id="access-requests"></ul>
+            <button id="refresh-access-requests" type="button">Refresh requests</button>
+          </div>
+          <div>
+            <h3>Join requests</h3>
+            <p>Signed-in users send this to join a store that already exists. Pick the store and role, then approve or deny it. Approving gives the person that role; denying does not email them.</p>
+            <p id="join-requests-status" role="status" aria-live="polite">Loading join requests...</p>
+            <ul id="join-requests"></ul>
+            <button id="refresh-join-requests" type="button">Refresh join requests</button>
+          </div>
+        </div>
       </section>
       <section>
         <h2>MyNutrition membership</h2>
@@ -55,6 +53,13 @@
           <button type="submit">Save membership</button>
         </form>
         <p id="membership-status" role="status" aria-live="polite"></p>
+      </section>
+      <section>
+        <h2>MyNutrition store requests</h2>
+        <p>Anyone can send this from the MyNutrition guide to ask for a new store. Contact the requester by email or phone, then remove the request when finished. It never creates a store; use Add a store below when you are ready.</p>
+        <p id="store-requests-status" role="status" aria-live="polite">Loading store requests...</p>
+        <ul id="store-requests"></ul>
+        <button id="refresh-store-requests" type="button">Refresh store requests</button>
       </section>
       <section>
         <h2>Stores</h2>
@@ -97,11 +102,21 @@
         <button id="save-products" type="button" disabled>Save products</button>
         <button id="reload-products" type="button">Reload products</button>
       </section>
+      <section>
+        <h2>Recipe name lookup</h2>
+        <p>Applies to every store. When on, the Recipe Builder name lookup tries API Ninjas before the AI generator. Turn it off to skip API Ninjas entirely.</p>
+        <p id="recipe-name-status" role="status" aria-live="polite">Loading setting...</p>
+        <form id="recipe-name-form">
+          <label class="recipe-name-toggle"><input id="recipe-name-api-enabled" type="checkbox" disabled> Use API Ninjas recipe lookup</label>
+          <button type="submit" disabled>Save recipe lookup setting</button>
+        </form>
+      </section>
       <p id="status" role="status" aria-live="polite"></p>
     </main>
     <script src="./store-management.js?v=store-cards-5"></script>
     <script src="./access-requests.js?v=2"></script>
     <script src="./join-requests.js?v=1"></script>
     <script src="./store-requests.js?v=2"></script>
+    <script src="./recipe-name-settings.js?v=1"></script>
   </body>
 </html>

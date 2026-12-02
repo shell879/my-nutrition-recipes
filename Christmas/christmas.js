@@ -160,7 +160,8 @@ $('#selfie').addEventListener('change', async (event) => {
 
 function openGeneratedRecipe(data) {
   openDrinkDialog();
-  $('#drinkName').value = data.name || '';
+  const sourceSuffix = data.source === 'api-ninjas' ? ' 🥷' : data.source === 'ai' ? ' 🤖' : '';
+  $('#drinkName').value = `${data.name || ''}${sourceSuffix}`;
   $('#drinkIngredients').replaceChildren();
   if (data.ingredients && data.ingredients.length) {
     data.ingredients.forEach((ing) => addIngredientRow(ing));
@@ -194,7 +195,8 @@ $('#recipeNameForm').addEventListener('submit', async (event) => {
       throw new Error('The recipe response has an invalid format.');
     }
     openGeneratedRecipe(data);
-    setStatus('Recipe generated — review and save.');
+    const sourceLabel = data.source === 'api-ninjas' ? ' (API Ninjas)' : data.source === 'ai' ? ' (AI)' : '';
+    setStatus(`Recipe generated${sourceLabel} — review and save.`);
   } catch (error) {
     console.error('Recipe generation failed:', error);
     setStatus(`Recipe generation failed: ${error.message}`, true);
