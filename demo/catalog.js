@@ -5,6 +5,8 @@ const state = {
   activeCategory: 'All',
   selectedFlavors: new Set(),
   query: '',
+  raw: null,
+  storeId: null,
   data: null,
 };
 const defaultFlavorProfiles = [
@@ -39,6 +41,7 @@ const recipeGrid = document.getElementById('recipeGrid');
 const searchInput = document.getElementById('searchInput');
 const clearSearchButton = document.getElementById('clearSearchButton');
 const storeName = document.getElementById('storeName');
+const storeSwitcher = document.getElementById('storeSwitcher');
 const loadStatus = document.getElementById('loadStatus');
 const drinkPicker = document.getElementById('drinkPicker');
 const openPickerButton = document.getElementById('openPickerButton');
@@ -57,13 +60,17 @@ compactFlavorFilter.addEventListener('change', (event) => {
   flavorFilterPanel.open = !event.matches;
 });
 
-function normalizeData(raw) {
+function normalizeData(raw, storeId = null) {
   if (!raw) {
     return { store: { name: 'My Nutrition Recipes' }, categories: [], drinks: [] };
   }
 
   const rawStores = Array.isArray(raw.stores) ? raw.stores : [];
-  const store = raw.store || rawStores.find((item) => item.active !== false) || rawStores[0] || { name: 'My Nutrition Recipes' };
+  const store = raw.store
+    || rawStores.find((item) => item.id === storeId)
+    || rawStores.find((item) => item.active !== false)
+    || rawStores[0]
+    || { name: 'My Nutrition Recipes' };
   const categories = Array.isArray(raw.categories) ? raw.categories : [];
   if (!Array.isArray(store.flavorProfiles)) {
     store.flavorProfiles = [...defaultFlavorProfiles];
@@ -126,17 +133,38 @@ async function loadData() {
   if (!raw || !Array.isArray(raw.stores) || !Array.isArray(raw.categories) || !Array.isArray(raw.drinkRecipes)) {
     throw new Error('The demo data has an invalid format. Reset the demo in the editor.');
   }
-  state.data = normalizeData(raw);
+  state.raw = raw;
+  selectStore(state.storeId);
+  setStatus(isDemo ? 'Demo data is fictional and saved only in this browser.' : `Loaded recipes for ${state.data.store?.name || 'this store'}.`);
+  if (!isDemo) loadStoreSwitcher();
+}
 
+function selectStore(storeId) {
+  state.data = normalizeData(state.raw, storeId);
+  state.storeId = state.data.store?.id ?? null;
+  state.activeCategory = 'All';
+  state.selectedFlavors.clear();
   storeName.textContent = state.data.store?.name || 'My Nutrition Recipes';
   applyStoreTheme(state.data.store);
+  renderStoreSwitcher();
   renderFilters();
   renderFlavorFilters();
   renderDrinkPicker();
   renderRecipes();
-  setStatus(isDemo ? 'Demo data is fictional and saved only in this browser.' : `Loaded recipes for ${state.data.store?.name || 'this store'}.`);
-  if (!isDemo) loadStoreSwitcher();
 }
+
+function renderStoreSwitcher() {
+  const stores = state.raw?.stores || [];
+  storeSwitcher.innerHTML = stores
+    .map((store) => `<option value="${escapeHtml(String(store.id))}">${escapeHtml(store.name)}</option>`)
+    .join('');
+  storeSwitcher.value = String(state.storeId);
+  storeSwitcher.disabled = stores.length < 2;
+}
+
+storeSwitcher.addEventListener('change', () => {
+  selectStore(Number(storeSwitcher.value));
+});
 
 function setStatus(message, isError = false) {
   loadStatus.textContent = message;

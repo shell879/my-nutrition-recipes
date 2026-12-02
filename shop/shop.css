@@ -37,7 +37,7 @@ section {
   grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
   align-items: center;
   gap: clamp(2rem, 5vw, 4rem);
-  padding: clamp(4rem, 8vw, 6rem) 0;
+  padding: clamp(1.5rem, 3vw, 2.5rem) 0;
   background: transparent;
 }
 
@@ -126,6 +126,10 @@ section {
 
 .retailer-field label { font-weight: 700; }
 #retailer { padding: .6rem; border: 1px solid #7d6d72; border-radius: 4px; background: #2e2629; color: #f7ebe8; font: inherit; }
+.add-all-button { padding: .6rem .9rem; border-radius: 4px; background: #e3a7ad; color: #2a2024; font-weight: 700; text-decoration: none; }
+.add-all-button:hover { background: #d4949b; }
+.add-all-button[hidden] { display: none; }
+.add-all-button.is-disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
 select:focus-visible { outline: 3px solid #d9a05b; outline-offset: 3px; }
 
 .shopping-list { display: grid; gap: 0; margin: 1rem 0; }

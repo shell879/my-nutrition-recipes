@@ -1,13 +1,21 @@
 {
   "stores": [
-    { "id": 1, "name": "MyNutrition Demo", "active": true, "backgroundColor": "#e9eef5", "textColor": "#1d2a3a", "cardBackgroundColor": "#ffffff", "cardTextColor": "#1d2a3a", "buttonColor": "#2c4a7a", "buttonTextColor": "#ffffff", "flavorProfiles": ["Apple", "Berry", "Coconut", "Coffee", "Latte", "Lemon", "Mango", "Orange", "Peach", "Pineapple"] }
+    { "id": 1, "name": "MyNutrition Demo", "active": true, "backgroundColor": "#e9eef5", "textColor": "#1d2a3a", "cardBackgroundColor": "#ffffff", "cardTextColor": "#1d2a3a", "buttonColor": "#2c4a7a", "buttonTextColor": "#ffffff", "flavorProfiles": ["Apple", "Berry", "Coconut", "Coffee", "Latte", "Lemon", "Mango", "Orange", "Peach", "Pineapple"] },
+    { "id": 2, "name": "MyNutrition Coffee Demo", "active": true, "backgroundColor": "#f6efe6", "textColor": "#3b2a1e", "cardBackgroundColor": "#ffffff", "cardTextColor": "#3b2a1e", "buttonColor": "#6f4a2d", "buttonTextColor": "#ffffff", "flavorProfiles": ["Caramel", "Cinnamon", "Cocoa", "Coconut", "Coffee", "Espresso", "Hazelnut", "Honey", "Maple", "Mocha", "Vanilla"] }
   ],
   "categories": [
     { "id": 1, "storeId": 1, "name": "Fruit Coolers", "displayOrder": 1, "active": true },
     { "id": 2, "storeId": 1, "name": "Creamy Blends", "displayOrder": 2, "active": true },
     { "id": 3, "storeId": 1, "name": "Tropical Sips", "displayOrder": 3, "active": true },
     { "id": 4, "storeId": 1, "name": "Iced Coffee", "displayOrder": 4, "active": true },
-    { "id": 5, "storeId": 1, "name": "Coffeehouse Lattes", "displayOrder": 5, "active": true }
+    { "id": 5, "storeId": 1, "name": "Coffeehouse Lattes", "displayOrder": 5, "active": true },
+    { "id": 6, "storeId": 2, "name": "Espresso Classics", "displayOrder": 1, "active": true },
+    { "id": 7, "storeId": 2, "name": "Lattes", "displayOrder": 2, "active": true },
+    { "id": 8, "storeId": 2, "name": "Cappuccinos", "displayOrder": 3, "active": true },
+    { "id": 9, "storeId": 2, "name": "Mochas", "displayOrder": 4, "active": true },
+    { "id": 10, "storeId": 2, "name": "Iced Coffee", "displayOrder": 5, "active": true },
+    { "id": 11, "storeId": 2, "name": "Cold Brew", "displayOrder": 6, "active": true },
+    { "id": 12, "storeId": 2, "name": "Frappes", "displayOrder": 7, "active": true }
   ],
   "drinkRecipes": [
     { "id": 1, "storeId": 1, "categoryId": 1, "name": "Berry Breeze", "ingredients": [
@@ -73,6 +81,175 @@
     { "id": 16, "storeId": 1, "categoryId": 5, "name": "Maple Latte", "ingredients": [
       { "id": 1, "name": "Coffee", "side": "BOTTOM", "cost": 0 },
       { "id": 2, "name": "Maple steamed milk", "side": "TOP", "cost": 0 }
+    ] },
+    { "id": 17, "storeId": 2, "categoryId": 6, "name": "Espresso Shot", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Nothing added", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso in a demitasse cup", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Serve right away", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 18, "storeId": 2, "categoryId": 6, "name": "Americano", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Hot water", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Pour hot water over the espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Serve hot", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 19, "storeId": 2, "categoryId": 6, "name": "Cortado", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Steamed milk", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Steam milk until silky", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Pour equal parts steamed milk into the espresso", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 20, "storeId": 2, "categoryId": 7, "name": "Vanilla Latte", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Vanilla steamed milk", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Steam milk with vanilla", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Pour the vanilla steamed milk over the espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Top with a thin layer of foam", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 21, "storeId": 2, "categoryId": 7, "name": "Caramel Latte", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Caramel steamed milk", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Steam milk with caramel", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Pour the caramel steamed milk over the espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Top with a thin layer of foam", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 22, "storeId": 2, "categoryId": 7, "name": "Hazelnut Latte", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Hazelnut steamed milk", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Steam milk with hazelnut", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Pour the hazelnut steamed milk over the espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Top with a thin layer of foam", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 23, "storeId": 2, "categoryId": 7, "name": "Honey Latte", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Honey steamed milk", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Steam milk with honey", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Pour the honey steamed milk over the espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Top with a thin layer of foam", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 24, "storeId": 2, "categoryId": 8, "name": "Classic Cappuccino", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Milk foam", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Froth milk until thick foam forms", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Spoon the milk foam over the espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Serve right away", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 25, "storeId": 2, "categoryId": 8, "name": "Cinnamon Cappuccino", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Cinnamon milk foam", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Froth milk with cinnamon", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Spoon the cinnamon milk foam over the espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Dust with cinnamon", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 26, "storeId": 2, "categoryId": 8, "name": "Maple Cappuccino", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Maple milk foam", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Froth milk with maple", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Spoon the maple milk foam over the espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Serve right away", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 27, "storeId": 2, "categoryId": 9, "name": "Classic Mocha", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Chocolate steamed milk", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Steam milk with chocolate", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Pour the chocolate steamed milk over the espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Stir and serve", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 28, "storeId": 2, "categoryId": 9, "name": "White Mocha", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "White chocolate steamed milk", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Steam milk with white chocolate", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Pour the white chocolate steamed milk over the espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Stir and serve", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 29, "storeId": 2, "categoryId": 9, "name": "Hazelnut Mocha", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Hazelnut chocolate steamed milk", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Make espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Steam milk with hazelnut chocolate", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Pour the hazelnut chocolate steamed milk over the espresso", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Stir and serve", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 30, "storeId": 2, "categoryId": 10, "name": "Iced Vanilla Coffee", "ingredients": [
+      { "id": 1, "name": "Cold coffee", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Vanilla milk", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Fill a cup with ice", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Pour the vanilla milk over the ice", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Pour cold coffee on top", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Stir and serve", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 31, "storeId": 2, "categoryId": 10, "name": "Iced Caramel Macchiato", "ingredients": [
+      { "id": 1, "name": "Espresso", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Caramel milk", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Fill a cup with ice", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Pour the caramel milk over the ice", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Make espresso and pour it on top", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Serve right away", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 32, "storeId": 2, "categoryId": 10, "name": "Iced Mocha", "ingredients": [
+      { "id": 1, "name": "Cold coffee", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Chocolate milk", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Fill a cup with ice", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Pour the chocolate milk over the ice", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Pour cold coffee on top", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Stir and serve", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 33, "storeId": 2, "categoryId": 11, "name": "Cold Brew", "ingredients": [
+      { "id": 1, "name": "Cold brew coffee", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Cream", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Fill a cup with ice", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Pour cold brew over the ice", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Add cream", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Stir and serve", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 34, "storeId": 2, "categoryId": 11, "name": "Vanilla Cold Brew", "ingredients": [
+      { "id": 1, "name": "Cold brew coffee", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Vanilla cream", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Fill a cup with ice", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Pour cold brew over the ice", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Add vanilla cream on top", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Stir and serve", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 35, "storeId": 2, "categoryId": 11, "name": "Coconut Cold Brew", "ingredients": [
+      { "id": 1, "name": "Cold brew coffee", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Coconut milk", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Fill a cup with ice", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Pour cold brew over the ice", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Add coconut milk", "side": "BOTTOM", "cost": 0 },
+      { "id": 6, "name": "Stir and serve", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 36, "storeId": 2, "categoryId": 12, "name": "Mocha Frappe", "ingredients": [
+      { "id": 1, "name": "Coffee ice blend", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Chocolate whipped cream", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Blend the coffee ice blend until smooth", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Pour into a cup", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Top with chocolate whipped cream", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 37, "storeId": 2, "categoryId": 12, "name": "Caramel Frappe", "ingredients": [
+      { "id": 1, "name": "Coffee ice blend", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Caramel whipped cream", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Blend the coffee ice blend until smooth", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Pour into a cup", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Top with caramel whipped cream", "side": "BOTTOM", "cost": 0 }
+    ] },
+    { "id": 38, "storeId": 2, "categoryId": 12, "name": "Vanilla Frappe", "ingredients": [
+      { "id": 1, "name": "Coffee ice blend", "side": "TOP", "cost": 0 },
+      { "id": 2, "name": "Vanilla whipped cream", "side": "TOP", "cost": 0 },
+      { "id": 3, "name": "Blend the coffee ice blend until smooth", "side": "BOTTOM", "cost": 0 },
+      { "id": 4, "name": "Pour into a cup", "side": "BOTTOM", "cost": 0 },
+      { "id": 5, "name": "Top with vanilla whipped cream", "side": "BOTTOM", "cost": 0 }
     ] }
   ]
 }

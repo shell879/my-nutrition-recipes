@@ -2,6 +2,8 @@ const handoffKey = 'recipe-shopping-list';
 const list = document.getElementById('shoppingList');
 const status = document.getElementById('status');
 const retailer = document.getElementById('retailer');
+const addAllLink = document.getElementById('addAllLink');
+const amazonTag = 'shelldesignz-20';
 
 let amazonProducts = null;
 let amazonProductsFailed = false;
@@ -93,7 +95,57 @@ function addItem(value) {
 
 function updateLinks() {
   list.querySelectorAll('.shopping-item').forEach(updateLink);
+  updateAddAll();
 }
+
+function asinFromUrl(url) {
+  const match = url.match(/\/(?:dp|gp\/aw\/d)\/([A-Z0-9]{10})(?=[/?#]|$)/);
+  return match ? match[1] : null;
+}
+
+function updateAddAll() {
+  if (retailer.value !== 'amazon') {
+    addAllLink.hidden = true;
+    return;
+  }
+  addAllLink.hidden = false;
+  if (!amazonProducts) {
+    setAddAll('Add to Amazon cart', null);
+    return;
+  }
+  const asins = [];
+  list.querySelectorAll('.shopping-item').forEach((row) => {
+    const value = row.dataset.ingredient.trim();
+    if (!value) return;
+    const matches = matchingAmazonProducts(value);
+    if (matches.length !== 1) return;
+    const asin = asinFromUrl(matches[0].value);
+    if (asin && !asins.includes(asin)) asins.push(asin);
+  });
+  if (!asins.length) {
+    setAddAll('Add to Amazon cart (0 items)', null);
+    return;
+  }
+  const cartUrl = new URL('https://www.amazon.com/gp/aws/cart/add.html');
+  asins.forEach((asin, index) => {
+    cartUrl.searchParams.set(`ASIN.${index + 1}`, asin);
+    cartUrl.searchParams.set(`Quantity.${index + 1}`, '1');
+  });
+  cartUrl.searchParams.set('AssociateTag', amazonTag);
+  setAddAll(`Add ${asins.length} to Amazon cart`, cartUrl.href);
+}
+
+function setAddAll(label, href) {
+  addAllLink.textContent = label;
+  addAllLink.classList.toggle('is-disabled', !href);
+  addAllLink.setAttribute('aria-disabled', String(!href));
+  if (href) {
+    addAllLink.href = href;
+  } else {
+    addAllLink.removeAttribute('href');
+  }
+}
+
 retailer.addEventListener('change', updateLinks);
 document.addEventListener('shop-products-loaded', (event) => {
   amazonProducts = event.detail;
