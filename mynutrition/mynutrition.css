@@ -124,6 +124,13 @@
   color: #a32121;
 }
 
+.recipe-card .recipe-category {
+  margin: -0.5rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 720px) {
   .site-header .store-switcher,
   .site-header #joinStoreButton {

@@ -106,4 +106,29 @@ for (const [directory, script] of [['Christmas', 'christmas.js'], ['recipe-build
   assert.equal(state.query, 'cookie');
   assert.match(node('#drinkList').innerHTML, /Cookie/);
 }
+{
+  const source = fs.readFileSync(path.join(root, 'mynutrition', 'mynutrition.js'), 'utf8');
+  const state = { data: { categories: [{ id: 1, name: 'Tea & <More>' }] } };
+  const recipeGrid = { innerHTML: '' };
+  const context = {
+    state, recipeGrid, openSlideshowButton: {},
+    getFilteredRecipes: () => [
+      { name: 'First', categoryId: 1, ingredients: [] },
+      { name: 'Second', category: 'Specialty', ingredients: [] },
+      { name: 'Third', ingredients: [] },
+    ],
+    escapeHtml: (value) => String(value).replace(/[&<>"']/g, (character) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]),
+  };
+  const lookupStart = source.indexOf('function getCategoryName(');
+  const lookupEnd = source.indexOf('\nasync function fetchActiveStoreId()', lookupStart);
+  const renderStart = source.indexOf('function renderRecipes()');
+  const renderEnd = source.indexOf('\nfunction buildSlideshow(', renderStart);
+  assert(lookupStart >= 0 && lookupEnd > lookupStart && renderStart >= 0 && renderEnd > renderStart);
+  vm.runInNewContext(source.slice(lookupStart, lookupEnd) + source.slice(renderStart, renderEnd), context);
+  context.renderRecipes();
+  assert.match(recipeGrid.innerHTML, /<p class="recipe-category">Tea &amp; &lt;More&gt;<\/p>/);
+  assert.match(recipeGrid.innerHTML, /<p class="recipe-category">Specialty<\/p>/);
+  assert.match(recipeGrid.innerHTML, /<p class="recipe-category"><\/p>/);
+}
 console.log('Recipe category filter tests passed.');
