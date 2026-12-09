@@ -483,6 +483,7 @@ function renderRecipes() {
       return `
           <article class="recipe-card">
             <h2>${escapeHtml(drink.name || 'Untitled recipe')}</h2>
+            <p class="recipe-category">${drink.categoryId == null && !drink.category ? '' : escapeHtml(getCategoryName(drink.categoryId ?? drink.category))}</p>
             <div class="ingredients">
               ${ingredientMarkup(topIngredients)}
               <hr class="ingredient-divider" />
