@@ -126,6 +126,62 @@ $('#cancelDrinkButton').addEventListener('click', () => $('#drinkDialog').close(
 $('#drinkForm').addEventListener('submit', saveDrink);
 $('#cancelFlavorButton').addEventListener('click', () => $('#flavorDialog').close());
 $('#flavorForm').addEventListener('submit', saveFlavor);
+$('#scanRecipeButton').addEventListener('click', () => $('#scanRecipeInput').click());
+$('#scanRecipeInput').addEventListener('change', scanWrittenRecipe);
+
+async function scanWrittenRecipe(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  setStatus('Scanning image…');
+  try {
+    const resized = await resizeImage(file, 1280);
+    const formData = new FormData();
+    formData.append('file', resized, 'scan.jpg');
+    const response = await fetch(`${apiBase}/api/scan`, { method: 'POST', body: formData });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error([data.error, data.message].filter(Boolean).join(' — ') || `Request failed (HTTP ${response.status}).`);
+    }
+    openScannedRecipe(data);
+    setStatus('Scan complete — review and save the recipe.');
+  } catch (error) {
+    console.error('Scan failed:', error);
+    setStatus(`Scan failed: ${error.message}`, true);
+  } finally {
+    event.target.value = '';
+  }
+}
+
+function openScannedRecipe(recipe) {
+  openDrinkDialog();
+  $('#drinkName').value = recipe.name || '';
+  $('#drinkIngredients').replaceChildren();
+  const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
+  if (ingredients.length) {
+    ingredients.forEach((ingredient) => addIngredientRow({ name: ingredient.name, side: ingredient.side, cost: 0 }));
+  } else {
+    addIngredientRow();
+  }
+}
+
+async function resizeImage(file, maxWidth) {
+  const img = new Image();
+  img.src = URL.createObjectURL(file);
+  await img.decode();
+
+  if (img.width <= maxWidth) return file;
+
+  const scale = maxWidth / img.width;
+  const canvas = document.createElement('canvas');
+  canvas.width = maxWidth;
+  canvas.height = Math.round(img.height * scale);
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.85);
+  });
+}
 
 loadData();
 

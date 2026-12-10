@@ -310,3 +310,29 @@ function renderAddForm(stores) {
 }
 
 loadStores();
+
+const createStoreForm = document.getElementById('createStoreForm');
+if (createStoreForm) {
+  createStoreForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const submit = createStoreForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      const result = await api('stores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('newStoreName').value.trim(),
+          ownerEmail: document.getElementById('newStoreOwner').value.trim(),
+        }),
+      });
+      setStatus(`Created "${result.name}" (#${result.storeId}) with ${result.ownerEmail} as owner.`);
+      createStoreForm.reset();
+      await loadStores();
+    } catch (error) {
+      setStatus(error.message, true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+}
