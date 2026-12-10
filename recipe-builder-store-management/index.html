@@ -24,6 +24,15 @@
         <p id="status" role="status" aria-live="polite"></p>
       </div>
       <section>
+        <h2>Add a store</h2>
+        <p>Create a Recipe Builder store and name its owner. The owner's account is created if it doesn't exist yet.</p>
+        <form id="createStoreForm" class="rb-admin-form">
+          <label>Store name <input id="newStoreName" maxlength="200" required></label>
+          <label>Owner email <input id="newStoreOwner" type="email" autocomplete="off" required></label>
+          <button type="submit">Add store</button>
+        </form>
+      </section>
+      <section>
         <h2>Add a person to a store</h2>
         <p>Add someone directly as Owner, Editor, or Viewer. Owners can invite viewers from the Christmas page instead.</p>
         <div id="addForm"></div>
@@ -34,6 +43,6 @@
         <div id="storeList" class="rb-store-grid"></div>
       </section>
     </main>
-    <script src="/recipe-builder-store-management/recipe-builder-store-management.js?v=members-8"></script>
+    <script src="/recipe-builder-store-management/recipe-builder-store-management.js?v=members-9"></script>
   </body>
 </html>
