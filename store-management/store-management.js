@@ -80,6 +80,15 @@ function cardSection(title, children) {
   return section;
 }
 
+function lastUpdated(store) {
+  const updated = document.createElement('p');
+  updated.className = 'store-updated';
+  updated.textContent = store.updatedAt
+    ? `Last updated ${new Date(store.updatedAt).toLocaleString()}${store.updatedBy ? ` by ${store.updatedBy}` : ''}`
+    : 'Last updated: not recorded yet';
+  return updated;
+}
+
 async function refresh() {
   const { stores } = await request('stores');
   $('stores').replaceChildren();
@@ -97,6 +106,7 @@ async function refresh() {
     card.className = 'store-card';
     card.append(
       heading('h3', `${store.name} (${store.id})`),
+      lastUpdated(store),
       cardSection('Owner', [memberList(owners, store, 'No owner assigned.')]),
       cardSection('Other access', [
         heading('h5', 'Viewers'),
@@ -237,6 +247,7 @@ let productsReady = false;
 let productsBusy = false;
 let productsDirty = false;
 let productCategories = [];
+let productRetailers = [];
 const starterProducts = [
   {
     name: 'Peppermint Mocha Coffee',
@@ -359,10 +370,10 @@ function productControls() {
 }
 
 function updateProductGroups(openCategoryIds = []) {
-  const openCategories = new Set([
-    ...[...$('products').querySelectorAll('.product-group[open]')].map((group) => group.dataset.categoryId),
-    ...openCategoryIds,
-  ]);
+  const openRetailers = new Set([...$('products').querySelectorAll('.product-retailer[open]')]
+    .map((group) => group.dataset.retailerId));
+  const openCategories = new Set([...$('products').querySelectorAll('.product-group[open]')]
+    .map((group) => JSON.stringify([group.dataset.retailerId, group.dataset.categoryId])));
   const rows = [...$('products').querySelectorAll('.product-row')];
   for (const row of rows) {
     const select = row.querySelector('[data-field="category"]');
@@ -375,20 +386,49 @@ function updateProductGroups(openCategoryIds = []) {
     }));
     select.value = productCategories.some((category) => category.id === selected) ? selected : 'uncategorized';
   }
-  const sections = productCategories.map((category) => {
+  const sections = productRetailers.map((retailer) => {
     const section = document.createElement('details');
-    section.className = 'product-group';
-    section.dataset.categoryId = category.id;
-    section.open = openCategories.has(category.id);
+    section.className = 'product-retailer';
+    section.dataset.retailerId = retailer.id;
+    const retailerRows = rows.filter((row) => row.querySelector('[data-field="retailer"]').value === retailer.id);
+    section.open = openRetailers.has(retailer.id) || retailerRows.some((row) =>
+      openCategoryIds.includes(row.querySelector('[data-field="category"]').value));
     const heading = document.createElement('summary');
-    heading.textContent = category.name;
-    const grid = document.createElement('div');
-    grid.className = 'product-grid';
-    rows.filter((row) => row.querySelector('[data-field="category"]').value === category.id)
-      .forEach((row) => grid.appendChild(row));
-    section.append(heading, grid);
+    heading.textContent = retailer.label;
+    section.append(heading);
+    for (const category of productCategories) {
+      const categorySection = document.createElement('details');
+      categorySection.className = 'product-group';
+      categorySection.dataset.retailerId = retailer.id;
+      categorySection.dataset.categoryId = category.id;
+      categorySection.open = openCategories.has(JSON.stringify([retailer.id, category.id])) ||
+        (openCategoryIds.includes(category.id) && retailerRows.some((row) =>
+          row.querySelector('[data-field="category"]').value === category.id));
+      const categoryHeading = document.createElement('summary');
+      categoryHeading.textContent = category.name;
+      const grid = document.createElement('div');
+      grid.className = 'product-grid';
+      retailerRows.filter((row) => row.querySelector('[data-field="category"]').value === category.id)
+        .forEach((row) => grid.appendChild(row));
+      categorySection.append(categoryHeading, grid);
+      section.append(categorySection);
+    }
     return section;
   });
+  const unmatchedRows = rows.filter((row) => !productRetailers.some((retailer) =>
+    retailer.id === row.querySelector('[data-field="retailer"]').value));
+  if (unmatchedRows.length) {
+    const section = document.createElement('details');
+    section.className = 'product-retailer';
+    section.open = true;
+    const heading = document.createElement('summary');
+    heading.textContent = 'Retailer not available';
+    const grid = document.createElement('div');
+    grid.className = 'product-grid';
+    grid.append(...unmatchedRows);
+    section.append(heading, grid);
+    sections.push(section);
+  }
   $('products').replaceChildren(...sections);
   $('product-category-controls').replaceChildren(...productCategories.map((category) => {
     const line = document.createElement('div');
@@ -437,10 +477,10 @@ function validProductCategoryName(name, previous = '') {
   return true;
 }
 
-function addProduct(product = { name: '', value: '', category: 'uncategorized' }) {
+function addProduct(product = { name: '', value: '', category: 'uncategorized', retailer: 'amazon' }) {
   const row = document.createElement('div');
   row.className = 'product-row';
-  for (const [field, labelText] of [['name', 'Product name'], ['value', 'Amazon affiliate URL']]) {
+  for (const [field, labelText] of [['name', 'Product name'], ['value', 'Product URL (paste the full affiliate link)']]) {
     const label = document.createElement('label');
     label.textContent = labelText;
     const input = document.createElement('input');
@@ -452,6 +492,16 @@ function addProduct(product = { name: '', value: '', category: 'uncategorized' }
     label.appendChild(input);
     row.appendChild(label);
   }
+  const retailerLabel = document.createElement('label');
+  retailerLabel.textContent = 'Retailer';
+  const retailer = retailerSelect(product.retailer ?? 'amazon');
+  retailer.addEventListener('change', () => {
+    productsDirty = true;
+    updateProductGroups([category.value]);
+    retailer.focus();
+  });
+  retailerLabel.appendChild(retailer);
+  row.appendChild(retailerLabel);
   const categoryLabel = document.createElement('label');
   categoryLabel.textContent = 'Category';
   const category = document.createElement('select');
@@ -491,7 +541,12 @@ async function loadProducts() {
       !result.categories.some((category) => category.id === (product.category ?? 'uncategorized')))) {
       throw new Error('The shop product response is invalid.');
     }
+    if (!Array.isArray(result.retailers) || result.retailers.length === 0) {
+      throw new Error('The shop product response is invalid.');
+    }
+    productRetailers = result.retailers;
     productCategories = result.categories;
+    renderRetailers(result.retailers);
     $('products').replaceChildren();
     result.products.forEach(addProduct);
     updateProductGroups();
@@ -530,17 +585,27 @@ $('reload-products').addEventListener('click', () => {
 $('save-products').addEventListener('click', async () => {
   const products = [...$('products').querySelectorAll('.product-row')].map((row) => ({
     name: row.querySelector('[data-field="name"]').value.trim(),
-    value: row.querySelector('[data-field="value"]').value.trim(),
+    value: plainProductUrl(row.querySelector('[data-field="value"]').value.trim()),
     category: row.querySelector('[data-field="category"]').value,
+    retailer: row.querySelector('[data-field="retailer"]').value,
   }));
+  const retailers = readRetailers();
+  if (retailers.some((retailer) => !retailer.id || !retailer.label || !retailer.hosts.length)) {
+    productsStatus('Every retailer needs an ID, a name, and at least one host.', true);
+    return;
+  }
   if (products.some((product) => !product.name || !product.value)) {
-    productsStatus('Every product needs a name and Amazon URL.', true);
+    productsStatus('Every product needs a name and a product URL.', true);
+    return;
+  }
+  if (products.some((product) => !retailers.some((retailer) => retailer.id === product.retailer))) {
+    productsStatus('Choose an available retailer for every product.', true);
     return;
   }
   productsBusy = true;
   productControls();
   try {
-    await request('shop-products', { products, categories: productCategories });
+    await request('shop-products', { products, categories: productCategories, retailers });
     productsDirty = false;
     productsStatus('Products saved. Changes may take time to appear on the public shop.');
   } catch (error) {
@@ -550,6 +615,107 @@ $('save-products').addEventListener('click', async () => {
     productControls();
   }
 });
+
+function plainProductUrl(value) {
+  try {
+    const wrapped = new URL(value).searchParams.get('u');
+    return wrapped && wrapped.startsWith('https://') ? wrapped : value;
+  } catch {
+    return value;
+  }
+}
+
+function retailerOption(id, label) {
+  const option = document.createElement('option');
+  option.value = id;
+  option.textContent = label;
+  return option;
+}
+
+function retailerSelect(selected) {
+  const select = document.createElement('select');
+  select.dataset.field = 'retailer';
+  const options = productRetailers.map(({ id, label }) => retailerOption(id, label));
+  if (selected && !productRetailers.some((retailer) => retailer.id === selected)) {
+    options.push(retailerOption(selected, `Unavailable retailer: ${selected}`));
+  }
+  select.replaceChildren(...options);
+  select.value = selected;
+  return select;
+}
+
+function readRetailers() {
+  return [...$('retailers').querySelectorAll('.retailer-row')].map((row) => ({
+    id: row.querySelector('[data-field="id"]').value.trim(),
+    label: row.querySelector('[data-field="label"]').value.trim(),
+    hosts: row.querySelector('[data-field="hosts"]').value.split(',')
+      .map((host) => host.trim().toLowerCase()).filter(Boolean),
+    wrapper: row.querySelector('[data-field="wrapper"]').value.trim(),
+    cart: row.dataset.cart === 'true',
+  }));
+}
+
+function refreshRetailerOptions() {
+  productRetailers = readRetailers().filter((retailer) => retailer.id);
+  for (const select of $('products').querySelectorAll('[data-field="retailer"]')) {
+    const selected = select.value;
+    const options = productRetailers.map(({ id, label }) => retailerOption(id, label));
+    if (selected && !productRetailers.some((retailer) => retailer.id === selected)) {
+      options.push(retailerOption(selected, `Unavailable retailer: ${selected}`));
+    }
+    select.replaceChildren(...options);
+    select.value = selected;
+  }
+  updateProductGroups();
+}
+
+function addRetailerRow(retailer = { id: '', label: '', hosts: [], wrapper: '', cart: false }) {
+  const row = document.createElement('div');
+  row.className = 'retailer-row';
+  row.dataset.cart = String(retailer.cart === true);
+  for (const [field, labelText, value] of [
+    ['id', 'Retailer ID', retailer.id],
+    ['label', 'Display name', retailer.label],
+    ['hosts', 'Allowed hosts (comma separated)', retailer.hosts.join(', ')],
+    ['wrapper', 'Link template ({encoded} is the product URL; blank for none)', retailer.wrapper],
+  ]) {
+    const label = document.createElement('label');
+    label.textContent = labelText;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.dataset.field = field;
+    input.maxLength = field === 'wrapper' ? 2048 : 200;
+    input.value = value;
+    input.addEventListener('input', () => { productsDirty = true; });
+    label.appendChild(input);
+    row.appendChild(label);
+  }
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.textContent = 'Remove retailer';
+  remove.addEventListener('click', () => {
+    const id = row.querySelector('[data-field="id"]').value.trim();
+    if ([...$('products').querySelectorAll('[data-field="retailer"]')].some((select) => select.value === id)) {
+      productsStatus('Move products off this retailer before removing it.', true);
+      return;
+    }
+    row.remove();
+    productsDirty = true;
+    refreshRetailerOptions();
+  });
+  row.appendChild(remove);
+  return row;
+}
+
+function renderRetailers(retailers) {
+  $('retailers').replaceChildren(...retailers.map((retailer) => addRetailerRow(retailer)));
+}
+
+$('add-retailer').addEventListener('click', () => {
+  $('retailers').appendChild(addRetailerRow());
+  productsDirty = true;
+});
+$('retailers').addEventListener('change', refreshRetailerOptions);
 
 $('add-product-category').addEventListener('click', () => {
   const name = prompt('New category name:');

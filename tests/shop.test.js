@@ -71,6 +71,7 @@ class Element {
     this.attributes = {};
     this.dataset = {};
     this.value = '';
+    this.classList = { toggle() {} };
   }
   append(...nodes) {
     for (const node of nodes) {
@@ -85,6 +86,7 @@ class Element {
   }
   trigger(type) { for (const callback of this.listeners[type] || []) callback({ target: this }); }
   setAttribute(name, value) { this.attributes[name] = value; }
+  removeAttribute(name) { delete this.attributes[name]; }
   replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
   querySelector(selector) {
     for (const child of this.children) {
@@ -102,13 +104,16 @@ function loadShop(raw) {
     shoppingList: new Element('div'),
     status: new Element('p'),
     retailer: new Element('select'),
+    addAllLink: new Element('a'),
+    buildLinks: new Element('button'),
   };
-  elements.retailer.value = 'walmart';
+  elements.retailer.value = 'amazon';
   const storage = new Map();
   const listeners = {};
   if (raw !== null) storage.set('recipe-shopping-list', raw);
   const context = {
     URL,
+    location: { hostname: 'shelldesignz.com' },
     console: { error() {} },
     document: {
       getElementById: (id) => elements[id],
@@ -125,8 +130,8 @@ const { elements, storage, listeners } = loadShop(JSON.stringify({ version: 1, i
 assert.equal(storage.size, 0);
 assert.equal(elements.shoppingList.children.length, 2);
 const row = elements.shoppingList.children[0];
-assert.equal(new URL(row.querySelector('a').href).searchParams.get('q'), 'Milk & sugar');
-elements.retailer.value = 'amazon';
+assert.equal(row.querySelector('a'), null);
+assert.match(row.children[1].textContent, /Checking/);
 elements.retailer.trigger('change');
 assert.match(row.children[1].textContent, /Checking/);
 listeners['shop-products-loaded']({ detail: [
@@ -163,6 +168,21 @@ const rows = matching.elements.shoppingList.children;
   .forEach((expected, index) => assert.equal(new URL(rows[index].querySelector('a').href).pathname, expected));
 assert.equal(rows[4].querySelector('a'), null);
 assert.equal(rows[5].querySelector('a'), null);
+const wrapped = loadShop(JSON.stringify({ version: 1, items: ['Silicone spatula', 'Flour'] }));
+wrapped.listeners['shop-retailers-loaded']({ detail: [
+  { id: 'amazon', label: 'Amazon', hosts: ['amazon.com'], wrapper: '', cart: true },
+  { id: 'silicone-kitchen', label: 'Silicone Kitchen', hosts: ['thesiliconekitchen.com'], wrapper: 'https://thesiliconekitchen.sjv.io/c/8229977/2950070/34972?u={encoded}&partnerpropertyid=9177931', cart: false },
+] });
+assert.deepEqual(wrapped.elements.retailer.children.map((option) => option.value), ['amazon', 'silicone-kitchen']);
+wrapped.elements.retailer.value = 'silicone-kitchen';
+wrapped.elements.retailer.trigger('change');
+wrapped.listeners['shop-products-loaded']({ detail: [
+  { name: 'Silicone Spatula', value: 'https://thesiliconekitchen.com/products/the-everyday-cooks-set', category: 'ingredient', retailer: 'silicone-kitchen' },
+] });
+const spatula = wrapped.elements.shoppingList.children[0].querySelector('a');
+assert.equal(new URL(spatula.href).hostname, 'thesiliconekitchen.sjv.io');
+assert.equal(new URL(spatula.href).searchParams.get('u'), 'https://thesiliconekitchen.com/products/the-everyday-cooks-set');
+assert.equal(wrapped.elements.shoppingList.children[1].querySelector('a'), null);
 for (const raw of [null, '{invalid', JSON.stringify({ version: 1, items: [] })]) {
   const result = loadShop(raw);
   assert.match(result.elements.status.textContent, /browse the product picks/i);
