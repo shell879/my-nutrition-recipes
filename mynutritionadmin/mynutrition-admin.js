@@ -138,7 +138,7 @@ async function scanWrittenRecipe(event) {
     const resized = await resizeImage(file, 1280);
     const formData = new FormData();
     formData.append('file', resized, 'scan.jpg');
-    const response = await fetch(`${apiBase}/api/scan`, { method: 'POST', body: formData });
+    const response = await fetch(`${apiBase}/api/mynutrition/scan`, { method: 'POST', body: formData });
     const data = await response.json();
     if (!response.ok) {
       throw new Error([data.error, data.message].filter(Boolean).join(' — ') || `Request failed (HTTP ${response.status}).`);
