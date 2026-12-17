@@ -35,9 +35,9 @@ li button { margin-left: .4rem; background: #8c3a3a; color: #f7ebe8; }
 #status.error { color: #f0a0a0; }
 #stores-status.error { color: #f0a0a0; }
 #products-status.error { color: #f0a0a0; }
-.category-management, .product-group { margin: .6rem 0; padding: .5rem .75rem; border: 1px solid #4a3e43; border-radius: 10px; background: #2e2629; }
-.category-management summary, .product-group summary { font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
-.category-management summary:focus-visible, .product-group summary:focus-visible { outline: 3px solid #d9a05b; outline-offset: 3px; }
+.category-management, .product-retailer, .product-group { margin: .6rem 0; padding: .5rem .75rem; border: 1px solid #4a3e43; border-radius: 10px; background: #2e2629; }
+.category-management summary, .product-retailer summary, .product-group summary { font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.category-management summary:focus-visible, .product-retailer summary:focus-visible, .product-group summary:focus-visible { outline: 3px solid #d9a05b; outline-offset: 3px; }
 .product-group .product-grid { margin-top: .5rem; }
 .product-group-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .4rem 0; }
 .product-group-actions span { min-width: 10rem; overflow-wrap: anywhere; }

@@ -169,6 +169,15 @@ function cardSection(title, children) {
   return section;
 }
 
+function lastUpdated(store) {
+  const updated = document.createElement('p');
+  updated.className = 'store-updated';
+  updated.textContent = store.updatedAt
+    ? `Last updated ${new Date(store.updatedAt).toLocaleString()}${store.updatedBy ? ` by ${store.updatedBy}` : ''}`
+    : 'Last updated: not recorded yet';
+  return updated;
+}
+
 function memberList(store, members, emptyText) {
   const list = document.createElement('ul');
   list.className = 'member-list';
@@ -217,6 +226,7 @@ function renderStore(store) {
   const byRole = (role) => store.members.filter((member) => member.role === role);
   card.append(
     title,
+    lastUpdated(store),
     cardSection('Owner', [memberList(store, byRole('owner'), 'No owner assigned. Add one with the form above.')]),
     cardSection('Editors', [memberList(store, byRole('editor'), 'No editors.')]),
     cardSection('Viewers', [memberList(store, byRole('viewer'), 'No viewers.')]),

@@ -25,8 +25,8 @@ Static-site conversion of DrinkRecipeStudio for a public menu experience.
   typed dish name, and lets users review the result before saving.
 - Recipe Builder recipe cards can open `/shop/` with the TOP entries of that
   recipe's TOP entries. BOTTOM instructions and recipe names are not passed.
-  Amazon links suggest saved affiliate products whose names appear in ingredients and do not add
-  items to a retailer cart. Walmart is not currently offered in the retailer selector.
+  The shop suggests saved affiliate products from its retailers whose names appear in ingredients.
+  Only Amazon links can add matching items to an Amazon cart.
 - A `/mynutrition/` menu and `/mynutritionadmin/` editor with store switching
 - Recipe Builder and MyNutrition Admin can delete empty categories; move their recipes first and
   use Save to persist the deletion.
@@ -64,16 +64,18 @@ The public shop accepts a versioned list of item names via same-origin session
 storage and never loads store data or calls a shopping API. The handoff is
 consumed when the shop opens. Ingredients cannot be added or edited on the shop
 page. A blocked pop-up or unavailable browser storage is reported in Recipe
-Builder. Amazon suggests saved affiliate products when their names appear as
+Builder. The shop suggests saved affiliate products when their names appear as
 whole words in an ingredient, ignoring capitalization and simple plural forms.
 The most specific matching name is preferred; if several equally specific
 products match, choose from the product picks instead. Suggestions can differ
 from the recipe and should be checked before purchase. Future
 sources such as MyNutrition must select their own ingredients before handing
 the list to the shop; TOP and BOTTOM have different meanings in the two apps.
-The protected Store Management page edits a global list of Amazon product
-names, categories and SiteStripe URLs. The shop groups picks into Ingredients,
-Kitchen supplies, and, when needed, Uncategorized. Older products without a
+The protected Store Management page edits a global list of product names,
+categories, retailers, and product URLs. Affiliate links are pasted in full and
+unwrapped on save; each retailer's link template is applied on the shop. The shop
+and Store Management group products by retailer, then category (Ingredients,
+Kitchen supplies, and, when needed, Uncategorized). Older products without a
 category remain Uncategorized until edited. Store Management supports editable
 categories; categories with products appear as expandable panels on the public shop.
 Original categories can be renamed, while custom categories can also be removed;
@@ -82,9 +84,8 @@ is excluded from recipe ingredient suggestions; custom categories are eligible.
 Save products persists the entire list and categories. Deploy the updated Worker
 before deploying the website.
 Saving publishes the product list via the
-read-only `/api/data/shop/products` endpoint. Walmart search code is retained
-but is not exposed in the retailer selector.
-Use SiteStripe links to specific Amazon product pages, not search pages.
+read-only `/api/data/shop/products` endpoint, which includes the retailer list.
+Use links to specific product pages, not search pages.
 Use **Add starter products** to stage the included examples without replacing
 existing links, then select **Save products** to publish them.
 KV changes can take time to appear, and simultaneous edits can overwrite each

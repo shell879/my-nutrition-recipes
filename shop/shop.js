@@ -3,10 +3,40 @@ const list = document.getElementById('shoppingList');
 const status = document.getElementById('status');
 const retailer = document.getElementById('retailer');
 const addAllLink = document.getElementById('addAllLink');
+const buildLinksButton = document.getElementById('buildLinks');
+const shopLinkApiBase = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
+  ? 'http://127.0.0.1:8787' : '';
 const amazonTag = 'shelldesignz-20';
+const defaultRetailers = [{ id: 'amazon', label: 'Amazon', hosts: [], wrapper: '', cart: true }];
 
-let amazonProducts = null;
-let amazonProductsFailed = false;
+let retailers = defaultRetailers;
+let shopProducts = null;
+let shopProductsFailed = false;
+// Affiliate links built on demand; kept in memory only, never saved.
+const builtLinks = new Map();
+
+function selectedRetailer() {
+  return retailers.find((entry) => entry.id === retailer.value) ?? retailers[0];
+}
+
+function linkKey(entry, url) {
+  return `${entry.id}|${url}`;
+}
+
+function wrapProductUrl(entry, url) {
+  return entry.wrapper ? entry.wrapper.replace('{encoded}', encodeURIComponent(url)) : url;
+}
+
+function renderRetailerOptions() {
+  const selected = retailer.value;
+  retailer.replaceChildren(...retailers.map(({ id, label }) => {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = label;
+    return option;
+  }));
+  retailer.value = retailers.some((entry) => entry.id === selected) ? selected : retailers[0].id;
+}
 
 function setStatus(message, isError = false) {
   status.textContent = message;
@@ -18,10 +48,10 @@ function ingredientWords(value) {
     word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word);
 }
 
-function matchingAmazonProducts(value) {
+function matchingProducts(entry, value) {
   const words = ingredientWords(value);
-  const candidates = amazonProducts.filter((product) => {
-    if (product.category === 'supply') return false;
+  const candidates = shopProducts.filter((product) => {
+    if ((product.retailer ?? 'amazon') !== entry.id || product.category === 'supply') return false;
     const name = ingredientWords(product.name);
     if (!name.length || name.length > words.length) return false;
     return words.some((_, index) =>
@@ -42,28 +72,21 @@ function updateLink(row) {
   let sponsored = false;
   if (!value) {
     message = 'No ingredient provided';
-  } else if (retailer.value === 'amazon') {
-    if (amazonProductsFailed) {
-      message = 'Products unavailable';
-    } else if (amazonProducts === null) {
-      message = 'Checking for a product...';
-    } else {
-      const matches = matchingAmazonProducts(value);
-      if (matches.length === 1) {
-        url = matches[0].value;
-        label = `View ${matches[0].name} on Amazon`;
-        message = `View ${matches[0].name} on Amazon`;
-        sponsored = true;
-      } else {
-        message = matches.length ? 'Multiple matches - open product picks below' : '';
-      }
-    }
+  } else if (shopProductsFailed) {
+    message = 'Products unavailable';
+  } else if (shopProducts === null) {
+    message = 'Checking for a product...';
   } else {
-    const searchUrl = new URL('https://www.walmart.com/search');
-    searchUrl.searchParams.set('q', value);
-    url = searchUrl.href;
-    label = `Search Walmart for ${value}`;
-    message = 'Search Walmart';
+    const entry = selectedRetailer();
+    const matches = matchingProducts(entry, value);
+    if (matches.length === 1) {
+      url = builtLinks.get(linkKey(entry, matches[0].value)) ?? wrapProductUrl(entry, matches[0].value);
+      label = `View ${matches[0].name} at ${entry.label}`;
+      message = label;
+      sponsored = true;
+    } else {
+      message = matches.length ? 'Multiple matches - open product picks below' : '';
+    }
   }
   if (url) {
     const link = document.createElement('a');
@@ -96,6 +119,52 @@ function addItem(value) {
 function updateLinks() {
   list.querySelectorAll('.shopping-item').forEach(updateLink);
   updateAddAll();
+  buildLinksButton.hidden = selectedRetailer().cart;
+}
+
+function singleMatchUrls(entry) {
+  const urls = [];
+  list.querySelectorAll('.shopping-item').forEach((row) => {
+    const value = row.dataset.ingredient.trim();
+    if (!value) return;
+    const matches = matchingProducts(entry, value);
+    if (matches.length === 1 && !urls.includes(matches[0].value)) urls.push(matches[0].value);
+  });
+  return urls;
+}
+
+async function buildLinks() {
+  const entry = selectedRetailer();
+  const urls = singleMatchUrls(entry).filter((url) => !builtLinks.has(linkKey(entry, url)));
+  if (!urls.length) {
+    setStatus(`No new ${entry.label} links to build.`);
+    return;
+  }
+  buildLinksButton.disabled = true;
+  setStatus(`Building ${entry.label} links...`);
+  try {
+    const response = await fetch(`${shopLinkApiBase}/api/data/shop/links`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ retailer: entry.id, urls }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `Request failed (HTTP ${response.status}).`);
+    for (const url of urls) {
+      const trackingUrl = data.links?.[url];
+      if (typeof trackingUrl !== 'string' || !trackingUrl.startsWith('https://')) {
+        throw new Error('A tracking link is missing from the response.');
+      }
+      builtLinks.set(linkKey(entry, url), trackingUrl);
+    }
+    updateLinks();
+    setStatus(`Built ${urls.length} ${entry.label} link${urls.length === 1 ? '' : 's'}. They are not saved.`);
+  } catch (error) {
+    console.error('Could not build links:', error);
+    setStatus(`Could not build links: ${error.message}`, true);
+  } finally {
+    buildLinksButton.disabled = false;
+  }
 }
 
 function asinFromUrl(url) {
@@ -104,12 +173,13 @@ function asinFromUrl(url) {
 }
 
 function updateAddAll() {
-  if (retailer.value !== 'amazon') {
+  const entry = selectedRetailer();
+  if (!entry.cart) {
     addAllLink.hidden = true;
     return;
   }
   addAllLink.hidden = false;
-  if (!amazonProducts) {
+  if (!shopProducts) {
     setAddAll('Add to Amazon cart', null);
     return;
   }
@@ -117,7 +187,7 @@ function updateAddAll() {
   list.querySelectorAll('.shopping-item').forEach((row) => {
     const value = row.dataset.ingredient.trim();
     if (!value) return;
-    const matches = matchingAmazonProducts(value);
+    const matches = matchingProducts(entry, value);
     if (matches.length !== 1) return;
     const asin = asinFromUrl(matches[0].value);
     if (asin && !asins.includes(asin)) asins.push(asin);
@@ -147,14 +217,20 @@ function setAddAll(label, href) {
 }
 
 retailer.addEventListener('change', updateLinks);
+buildLinksButton.addEventListener('click', buildLinks);
+document.addEventListener('shop-retailers-loaded', (event) => {
+  retailers = event.detail;
+  renderRetailerOptions();
+  updateLinks();
+});
 document.addEventListener('shop-products-loaded', (event) => {
-  amazonProducts = event.detail;
-  amazonProductsFailed = false;
+  shopProducts = event.detail;
+  shopProductsFailed = false;
   updateLinks();
 });
 document.addEventListener('shop-products-error', () => {
-  amazonProducts = null;
-  amazonProductsFailed = true;
+  shopProducts = null;
+  shopProductsFailed = true;
   updateLinks();
 });
 try {

@@ -143,8 +143,8 @@ select:focus-visible { outline: 3px solid #d9a05b; outline-offset: 3px; }
 .product-picks-panel summary:focus-visible { outline: 3px solid #d9a05b; outline-offset: 3px; }
 .shop-category-image { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; margin: 1rem 0; }
 .shop-category-image--ingredient { aspect-ratio: 3 / 2; }
-.product-category { margin: .75rem 0; padding: 1rem 1.1rem; border: 1px solid #4a3e43; background: #2e2629; }
-.product-category summary { color: #f7ebe8; font-weight: 700; }
+.product-retailer, .product-category { margin: .75rem 0; padding: 1rem 1.1rem; border: 1px solid #4a3e43; background: #2e2629; }
+.product-retailer summary, .product-category summary { color: #f7ebe8; font-weight: 700; }
 #curated-products ul { margin: .75rem 0 0; padding-left: 1.25rem; }
 #curated-products li + li { margin-top: .5rem; }
 #curated-products a { color: #e3a7ad; text-underline-offset: .2em; overflow-wrap: anywhere; }
