@@ -80,7 +80,17 @@ a:focus-visible {
 .header-nav a:hover, .secondary-links a:hover, .footer a:hover { color: var(--teal); }
 
 .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
   padding-block: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
 }
 
 .eyebrow {
@@ -107,7 +117,7 @@ h1, h2 {
   font-size: clamp(2.9rem, 6.7vw, 5.3rem);
 }
 
-.hero > p:not(.eyebrow) {
+.hero-copy > p:not(.eyebrow) {
   max-width: 620px;
   margin-bottom: 1.5rem;
   color: var(--muted);
@@ -223,6 +233,29 @@ h1, h2 {
 .visual-label span + span {
   font-weight: 400;
   letter-spacing: 0;
+}
+
+.hero-video {
+  position: relative;
+  width: 100%;
+  max-width: 240px;
+  justify-self: center;
+  aspect-ratio: 9 / 16;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #4a3e43;
+  background: #2e2629;
+}
+
+.hero-video iframe {
+  position: absolute;
+ top: 50%;
+ left: 50%;
+ transform: translate(-50%, -50%);
+ height: 100%;
+ width: auto;
+ aspect-ratio: 9 / 16;
+ border: none;
 }
 
 .product-visual img {
