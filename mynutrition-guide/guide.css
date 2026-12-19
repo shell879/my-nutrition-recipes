@@ -1,3 +1,23 @@
+.site-header .home-link {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-inline-end: 2%;
+  background: #e3a7ad;
+  border-radius: 6px;
+  clip-path: inset(14.3% 0 22.2% 0);
+}
+
+.site-header .home-link span {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .site-header .home-link {
+    flex: 1 1 100%;
+    margin-inline-end: 0;
+  }
+}
+
 #access-request-form,
 #store-request-form {
   display: grid;

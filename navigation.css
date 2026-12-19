@@ -14,4 +14,12 @@
   gap: 0.4rem;
   color: inherit;
 }
-.site-nav-home img { display: block; width: 5rem; height: auto; }
+.site-nav-home img {
+  display: block;
+  box-sizing: border-box;
+  width: 5rem;
+  height: auto;
+  padding: 0;
+  border-radius: 14px;
+  background: #e3a7ad;
+}

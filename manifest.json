@@ -1,6 +1,6 @@
 {
-  "name": "ShellDesignz",
-  "short_name": "ShellDesignz",
+  "name": "Shell Designz",
+  "short_name": "Shell Designz",
   "description": "Choose the Drink Recipe menu or recipe administration or the  recipe Scanner Builder.",
   "start_url": "/",
   "display": "standalone",
