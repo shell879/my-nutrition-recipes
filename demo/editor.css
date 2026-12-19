@@ -248,3 +248,8 @@
     width: 100%;
   }
 }
+
+body[data-demo="true"] .site-nav-home img {
+  background: none;
+  border-radius: 0;
+}

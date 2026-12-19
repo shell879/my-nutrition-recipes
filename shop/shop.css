@@ -14,8 +14,12 @@
 
 .shop-brand img {
   display: block;
+  box-sizing: border-box;
   width: min(10.75rem, 45vw);
   height: auto;
+  padding: 0;
+  border-radius: 14px;
+  background: #e3a7ad;
 }
 
 .home-link, .header-link { color: #f7ebe8; }

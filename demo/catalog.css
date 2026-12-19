@@ -77,3 +77,8 @@
     padding-block: 0.65rem;
   }
 }
+
+body[data-demo="true"] .site-nav-home img {
+  background: none;
+  border-radius: 0;
+}
