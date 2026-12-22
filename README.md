@@ -37,6 +37,16 @@ Static-site conversion of DrinkRecipeStudio for a public menu experience.
   search when the album has categories. Search and category filters combine;
   Pick One clears the category filter when showing its selection.
 - Mobile-friendly cards with ingredient grouping for TOP/BOTTOM items
+- Recipe Builder and its demo have a **Cook** button on recipe cards for cook mode: TOP items as an
+  ingredient checklist, BOTTOM items as steps completed one at a time, large
+  A−/A+ text sizing, and a screen wake lock where the browser supports it.
+  Checkmarks and text size reset when the dialog closes.
+- Cook mode is shared code in `shared/cook-mode/` (`cook-mode.js` and `cook-mode.css`), used by
+  both Recipe Builder pages. The dialog's **Open full page** link opens `/Christmas/cook/?id=…` or
+  `/recipe-builder-demo/cook/?id=…`, which reads the recipe from a same-tab sessionStorage handoff.
+  Without a handoff, the demo cook page directs visitors to select a recipe and open its full cook
+  page. `/Christmas/cook/` sits behind the `/Christmas/` Cloudflare Access policy; the shared files
+  stay public so the demo keeps working.
 - Easy deployment to GitHub Pages, Cloudflare Pages, or Netlify
 
 ## Run locally

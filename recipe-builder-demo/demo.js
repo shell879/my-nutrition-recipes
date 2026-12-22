@@ -260,6 +260,7 @@ function render() {
         return `<div class="item-row">
           ${drinkDetails}
           <div class="item-actions">
+            <button type="button" data-action="cook-drink" data-id="${escapeHtml(drink.id)}" aria-label="Start cooking ${escapeHtml(drink.name)}">Cook</button>
             <button type="button" data-action="shop-drink" data-id="${escapeHtml(drink.id)}" aria-label="Shop ingredients for ${escapeHtml(drink.name)}">Shop</button>
             <button type="button" data-action="edit-drink" data-id="${escapeHtml(drink.id)}">Edit</button>
             <button type="button" data-action="delete-drink" data-id="${escapeHtml(drink.id)}">Delete</button>
@@ -355,11 +356,24 @@ document.addEventListener('click', (event) => {
   if (button.dataset.action === 'edit-category') editCategory(id);
   if (button.dataset.action === 'delete-category') deleteCategory(id);
   if (button.dataset.action === 'edit-drink') openDrinkDialog(id);
+  if (button.dataset.action === 'cook-drink') openCookMode(id);
   if (button.dataset.action === 'shop-drink') shopRecipe(id);
   if (button.dataset.action === 'delete-drink') deleteDrink(id);
   if (button.dataset.action === 'edit-flavor') editFlavor(index);
   if (button.dataset.action === 'delete-flavor') deleteFlavor(index);
 });
+
+// ── Cook mode (shared module in /shared/cook-mode/) ──
+const cookMode = CookMode.mount($('#cookDialog'), { scope: 'demo', pageUrl: '/recipe-builder-demo/cook/' });
+
+function openCookMode(id) {
+  const drink = storeDrinks().find((item) => item.id === id);
+  if (!drink) {
+    setStatus('Recipe not found in this album.', true);
+    return;
+  }
+  cookMode.open(drink);
+}
 
 function shopRecipe(id) {
   const recipe = storeDrinks().find((item) => item.id === id);
