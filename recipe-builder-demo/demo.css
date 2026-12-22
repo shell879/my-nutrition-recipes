@@ -587,3 +587,46 @@
 .christmas-admin .hidden {
   display: none;
 }
+
+.christmas-admin #drinkList .item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.christmas-admin #drinkList .item-actions button {
+  flex: 1 1 auto;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--button-background);
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--button-background);
+  background: transparent;
+  cursor: pointer;
+}
+
+.christmas-admin #drinkList .item-actions button[data-action="cook-drink"] {
+  flex: 1 1 100%;
+  min-height: 3.25rem;
+  color: var(--button-text);
+  background: var(--button-background);
+  font-size: 1.15rem;
+}
+
+.christmas-admin #drinkList .item-actions button[data-action="shop-drink"] {
+  color: var(--button-text);
+  background: var(--button-background);
+}
+
+.christmas-admin #drinkList .item-actions button[data-action="delete-drink"] {
+  flex: 0 0 auto;
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
+  border-color: transparent;
+  color: var(--muted-text, #6b7280);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+}

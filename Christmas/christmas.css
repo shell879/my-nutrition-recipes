@@ -548,9 +548,28 @@
   cursor: pointer;
 }
 
+.christmas-admin #drinkList .item-actions button[data-action="cook-drink"] {
+  flex: 1 1 100%;
+  min-height: 3.25rem;
+  color: var(--button-text);
+  background: var(--button-background);
+  font-size: 1.15rem;
+}
+
 .christmas-admin #drinkList .item-actions button[data-action="shop-drink"] {
   color: var(--button-text);
   background: var(--button-background);
+}
+
+.christmas-admin #drinkList .item-actions button[data-action="delete-drink"] {
+  flex: 0 0 auto;
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
+  border-color: transparent;
+  color: var(--muted-text, #6b7280);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .christmas-admin .drink-details {

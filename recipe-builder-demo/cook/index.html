@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Cook mode · Recipe Builder demo</title>
+    <link rel="stylesheet" href="/shared/cook-mode/cook-mode.css?v=2" />
+  </head>
+  <body class="cook-page-body">
+    <header class="cook-page-header">
+      <a class="cook-page-brand" href="/" aria-label="Shell Designz home">
+        <img src="/logo.png" alt="Shell Designz" />
+      </a>
+      <a class="cook-page-back" href="/recipe-builder-demo/">Back to Recipe Builder demo</a>
+    </header>
+    <main class="cook-page">
+      <p id="cookPageMessage" class="cook-page-message" hidden>
+        Go to a recipe in the <a href="/recipe-builder-demo/">Recipe Builder demo</a>,
+        select Cook, then choose Open full page to fill in this page.
+      </p>
+      <div id="cookRoot"></div>
+    </main>
+
+    <script src="/shared/cook-mode/cook-mode.js?v=1"></script>
+    <script>
+      const message = document.querySelector('#cookPageMessage');
+      const id = new URLSearchParams(location.search).get('id');
+
+      const drink = id ? CookMode.loadHandoff('demo', id) : null;
+
+      if (drink) {
+        document.title = `${drink.name} · Cook mode`;
+        CookMode.mount(document.querySelector('#cookRoot'), { scope: 'demo' }).show(drink);
+      } else {
+        message.hidden = false;
+      }
+    </script>
+  </body>
+</html>

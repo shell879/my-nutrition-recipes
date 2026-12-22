@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Cook mode</title>
+    <link rel="stylesheet" href="/shared/cook-mode/cook-mode.css?v=2" />
+  </head>
+  <body class="cook-page-body">
+    <header class="cook-page-header">
+      <a class="cook-page-brand" href="/" aria-label="Shell Designz home">
+        <img src="/logo.png" alt="Shell Designz" />
+      </a>
+      <a class="cook-page-back" href="/Christmas/">Back to Recipe Builder</a>
+    </header>
+    <main class="cook-page">
+      <p id="cookPageMessage" class="cook-page-message" hidden></p>
+      <div id="cookRoot"></div>
+    </main>
+
+    <script src="/shared/cook-mode/cook-mode.js?v=1"></script>
+    <script>
+      const message = document.querySelector('#cookPageMessage');
+      const id = new URLSearchParams(location.search).get('id');
+      const drink = id ? CookMode.loadHandoff('christmas', id) : null;
+
+      if (drink) {
+        document.title = `${drink.name} · Cook mode`;
+        CookMode.mount(document.querySelector('#cookRoot'), { scope: 'christmas' }).show(drink);
+      } else {
+        message.hidden = false;
+        message.innerHTML = 'Open a recipe from <a href="/Christmas/">Recipe Builder</a> and choose Cook to start.';
+      }
+    </script>
+  </body>
+</html>
