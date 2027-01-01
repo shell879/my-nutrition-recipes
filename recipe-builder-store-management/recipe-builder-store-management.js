@@ -248,10 +248,10 @@ async function loadStores() {
     } else {
       const empty = document.createElement('p');
       empty.className = 'rb-empty';
-      empty.textContent = 'No Recipe Builder stores found.';
+      empty.textContent = 'No MyRecipe stores found.';
       storeListEl.replaceChildren(empty);
     }
-    setStatus(stores.length ? `Loaded ${stores.length} Recipe Builder store(s).` : 'No Recipe Builder stores found.');
+    setStatus(stores.length ? `Loaded ${stores.length} MyRecipe store(s).` : 'No MyRecipe stores found.');
   } catch (error) {
     setStatus(error.message, true);
   }

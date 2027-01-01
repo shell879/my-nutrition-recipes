@@ -46,7 +46,10 @@ $('#storeInfo').addEventListener('input', (event) => {
   if (field === 'name') {
     const albumName = input.value.trim() || 'Album';
     $('#albumSummary').textContent = albumName;
-    document.title = `${albumName} | Recipe Builder Demo`;
+    $('#storeHeading').textContent = input.value.trim() || 'MyRecipe Demo';
+    const switcherOption = $('#storeSwitcher').selectedOptions[0];
+    if (switcherOption) switcherOption.textContent = `${input.value} (Owner)`;
+    document.title = 'MyRecipe Demo';
   }
   markChanged();
 });
@@ -182,7 +185,10 @@ function render() {
   $('#storeInfo [data-field="name"]').value = store?.name || '';
   const albumName = store?.name || 'Album';
   $('#albumSummary').textContent = albumName;
-  document.title = `${albumName} | Recipe Builder Demo`;
+  $('#storeHeading').textContent = store?.name?.trim() || 'MyRecipe Demo';
+  const switcherOption = $('#storeSwitcher').selectedOptions[0];
+  if (switcherOption && store) switcherOption.textContent = `${store.name} (Owner)`;
+  document.title = 'MyRecipe Demo';
   applyStoreTheme(store);
   $('#storeColors').querySelectorAll('input[data-color-field]').forEach((input) => {
     const field = input.dataset.colorField;

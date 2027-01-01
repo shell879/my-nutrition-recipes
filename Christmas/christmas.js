@@ -76,7 +76,8 @@ $('#storeInfo').addEventListener('input', (event) => {
     if (activeStoreOption) activeStoreOption.textContent = input.value + (activeStoreOption.dataset.roleLabel ? ` (${activeStoreOption.dataset.roleLabel})` : '');
     const albumName = input.value.trim() || 'Album';
     $('#albumSummary').textContent = albumName;
-    document.title = `${albumName} | My Recipes`;
+    $('#storeHeading').textContent = input.value.trim() || 'MyRecipe';
+    document.title = 'MyRecipe';
   }
   markChanged();
 });
@@ -455,7 +456,8 @@ function render() {
   $('#storeInfo [data-field="name"]').value = store?.name || '';
   const albumName = store?.name || 'Album';
   $('#albumSummary').textContent = albumName;
-  document.title = `${albumName} | My Recipes`;
+  $('#storeHeading').textContent = store?.name?.trim() || 'MyRecipe';
+  document.title = 'MyRecipe';
   applyStoreTheme(store);
   $('#storeColors').querySelectorAll('input[data-color-field]').forEach((input) => {
     const field = input.dataset.colorField;
